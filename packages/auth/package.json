@@ -13,12 +13,12 @@
     "@supabase/supabase-js": "2.118.0"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
     "@repo/config-ts": "workspace:*",
     "@repo/database": "workspace:*",
-    "eslint": "9.9.0",
-    "typescript": "^5.6.3",
-    "next": "catalog:"
+    "@repo/eslint-config": "workspace:*",
+    "eslint": "10.16.0",
+    "next": "catalog:",
+    "typescript": "^5.6.3"
   },
   "peerDependencies": {
     "next": "catalog:"

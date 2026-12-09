@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ADMIN, loginAdmin } from './helpers';
+import { ADMIN, loginAdmin, comptes, creerProduitAvecCommande } from './helpers';
 
 const URL_PRODUIT = /\/admin\/products\/[0-9a-f-]{36}$/;
 
@@ -60,4 +60,21 @@ test('admin : supprime un produit jamais commandé', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/admin\/products$/, { timeout: 15_000 });
   await expect(page.getByText(nom)).toHaveCount(0);
+});
+
+test('admin : suppression refusée pour un produit déjà commandé', async ({ page }) => {
+  const c = comptes();
+  const nom = `Produit commandé ${Date.now()}`;
+  const { produitId } = await creerProduitAvecCommande(c.client.id, nom);
+
+  await loginAdmin(page, 'admin');
+  await page.goto(`${ADMIN}/admin/products/${produitId}`);
+
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+
+  await expect(
+    page.getByText(/déjà été commandé : il ne peut pas être supprimé/)
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(new RegExp(`/admin/products/${produitId}$`));
 });

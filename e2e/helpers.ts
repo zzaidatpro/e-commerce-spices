@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
-import { lireComptes, type Role } from './comptes-store';
+import { lireComptes,Compte, type Role } from './comptes-store';
 
 export type { Role };
 export const WEB = 'http://localhost:3000';
@@ -40,4 +40,62 @@ export async function loginAdmin(page: Page, role: Role) {
   await page.locator('input[type="password"]').fill(PWD);
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
+}
+
+export async function creerProduitAvecCommande(clientId: string, nomProduit: string): Promise<{ produitId: string; commandeId: string }> {
+  const admin = clientAdmin();
+
+  const { data: produit, error: errProduit } = await admin
+    .from('produits')
+    .insert({ nom: nomProduit, slug: `${nomProduit.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`, prix_unitaire: 100, stock: 10 })
+    .select('id')
+    .single();
+  if (errProduit) throw errProduit;
+
+  const { data: commande, error: errCommande } = await admin
+    .from('orders')
+    .insert({ client_id: clientId, statut: 'payée', total: 100 })
+    .select('id')
+    .single();
+  if (errCommande) throw errCommande;
+
+  const { error: errLigne } = await admin
+    .from('order_items')
+    .insert({ order_id: commande.id, produit_id: produit.id, quantite: 1, prix_facture: 100 });
+  if (errLigne) throw errLigne;
+
+  return { produitId: produit.id, commandeId: commande.id };
+}
+
+export async function creerLivreur(suffixe: string): Promise<Compte> {
+  const admin = clientAdmin();
+  const email = `e2e-livreur-${suffixe}@test.local`;
+
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password: PWD,
+    email_confirm: true,
+  });
+  if (error) throw error;
+
+  const { error: errProfil } = await admin.from('profiles').upsert({
+    id: data.user.id,
+    email,
+    nom: 'E2E',
+    prenom: 'Livreur bis',
+    role: 'livreur',
+    status: 'approved',
+  });
+  if (errProfil) throw errProfil;
+
+  return { id: data.user.id, email };
+}
+
+export async function loginWebAvec(page: Page, email: string) {
+  await page.goto(`${WEB}/`);
+  await page.getByTitle('Connexion').click();
+  await page.locator('input[type="email"]').fill(email);
+  await page.locator('input[type="password"]').fill(PWD);
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await expect(page.getByTitle('Déconnexion')).toBeVisible({ timeout: 15_000 });
 }

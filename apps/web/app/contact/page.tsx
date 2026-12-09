@@ -244,7 +244,7 @@ export default function ContactPage() {
                           <option value="restaurant">Restaurant</option>
                           <option value="revendeur">Revendeur</option>
                           <option value="distributeur">Distributeur</option>
-                          <option value="autre_ pro">Autre professionnel</option>
+                          <option value="autre_pro">Autre professionnel</option>
                         </select>
                       </div>
                     </div>
