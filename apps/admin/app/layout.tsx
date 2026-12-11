@@ -1,9 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { SupabaseClient } from "@supabase/supabase-js";
 import { Geist } from "next/font/google";
 import { cn } from "@repo/ui";
-import {Toaster} from "@repo/ui"
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
