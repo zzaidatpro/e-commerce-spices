@@ -1,25 +1,10 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never;
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      graphql: {
-        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
-        Returns: Json;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '14.18';
   };
   public: {
     Tables: {
@@ -104,6 +89,48 @@ export type Database = {
           },
         ];
       };
+      conditionnements: {
+        Row: {
+          actif: boolean;
+          created_at: string;
+          id: string;
+          libelle: string;
+          prix: number;
+          produit_id: string;
+          quantite_base: number;
+          tarif: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actif?: boolean;
+          created_at?: string;
+          id?: string;
+          libelle: string;
+          prix: number;
+          produit_id: string;
+          quantite_base: number;
+          tarif: string;
+        };
+        Update: {
+          actif?: boolean;
+          created_at?: string;
+          id?: string;
+          libelle?: string;
+          prix?: number;
+          produit_id?: string;
+          quantite_base?: number;
+          tarif?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conditionnements_produit_id_fkey';
+            columns: ['produit_id'];
+            isOneToOne: false;
+            referencedRelation: 'produits';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       demandes_code: {
         Row: {
           demande_at: string;
@@ -140,6 +167,97 @@ export type Database = {
             columns: ['order_id'];
             isOneToOne: false;
             referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demandes_pro: {
+        Row: {
+          activite: string;
+          adresse: string;
+          anomalies: string | null;
+          created_at: string;
+          documents_recus_at: string | null;
+          echeance_documents: string;
+          email: string;
+          id: string;
+          motif_refus: string | null;
+          nif: string;
+          nis: string;
+          nom_contact: string;
+          num_rc: string;
+          profile_id: string | null;
+          raison_sociale: string;
+          reference: string;
+          rib: string;
+          statut: string;
+          telephone: string;
+          traitee_at: string | null;
+          traitee_par: string | null;
+          wilaya: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activite: string;
+          adresse: string;
+          anomalies?: string | null;
+          created_at?: string;
+          documents_recus_at?: string | null;
+          echeance_documents: string;
+          email: string;
+          id?: string;
+          motif_refus?: string | null;
+          nif: string;
+          nis: string;
+          nom_contact: string;
+          num_rc: string;
+          profile_id?: string | null;
+          raison_sociale: string;
+          reference: string;
+          rib: string;
+          statut?: string;
+          telephone: string;
+          traitee_at?: string | null;
+          traitee_par?: string | null;
+          wilaya: string;
+        };
+        Update: {
+          activite?: string;
+          adresse?: string;
+          anomalies?: string | null;
+          created_at?: string;
+          documents_recus_at?: string | null;
+          echeance_documents?: string;
+          email?: string;
+          id?: string;
+          motif_refus?: string | null;
+          nif?: string;
+          nis?: string;
+          nom_contact?: string;
+          num_rc?: string;
+          profile_id?: string | null;
+          raison_sociale?: string;
+          reference?: string;
+          rib?: string;
+          statut?: string;
+          telephone?: string;
+          traitee_at?: string | null;
+          traitee_par?: string | null;
+          wilaya?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demandes_pro_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demandes_pro_traitee_par_fkey';
+            columns: ['traitee_par'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -231,6 +349,74 @@ export type Database = {
             foreignKeyName: 'feedbacks_reponse_par_fkey';
             columns: ['reponse_par'];
             isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      identifiants_gros: {
+        Row: {
+          activite: string;
+          adresse: string;
+          approuve_at: string;
+          approuve_par: string | null;
+          demande_id: string | null;
+          nif: string;
+          nis: string;
+          num_rc: string;
+          profile_id: string;
+          raison_sociale: string;
+          rib: string;
+          wilaya: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activite: string;
+          adresse: string;
+          approuve_at?: string;
+          approuve_par?: string | null;
+          demande_id?: string | null;
+          nif: string;
+          nis: string;
+          num_rc: string;
+          profile_id: string;
+          raison_sociale: string;
+          rib: string;
+          wilaya: string;
+        };
+        Update: {
+          activite?: string;
+          adresse?: string;
+          approuve_at?: string;
+          approuve_par?: string | null;
+          demande_id?: string | null;
+          nif?: string;
+          nis?: string;
+          num_rc?: string;
+          profile_id?: string;
+          raison_sociale?: string;
+          rib?: string;
+          wilaya?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'identifiants_gros_approuve_par_fkey';
+            columns: ['approuve_par'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'identifiants_gros_demande_id_fkey';
+            columns: ['demande_id'];
+            isOneToOne: false;
+            referencedRelation: 'demandes_pro';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'identifiants_gros_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
@@ -535,6 +721,7 @@ export type Database = {
           sku: string | null;
           slug: string | null;
           stock: number;
+          unite_base: string;
           weight: string | null;
         };
         ComputedFields: never;
@@ -553,6 +740,7 @@ export type Database = {
           sku?: string | null;
           slug?: string | null;
           stock?: number;
+          unite_base?: string;
           weight?: string | null;
         };
         Update: {
@@ -570,6 +758,7 @@ export type Database = {
           sku?: string | null;
           slug?: string | null;
           stock?: number;
+          unite_base?: string;
           weight?: string | null;
         };
         Relationships: [];
@@ -587,6 +776,7 @@ export type Database = {
           role: Database['public']['Enums']['type_role'];
           status: Database['public']['Enums']['statut_profil'];
           telephone: string | null;
+          type_tarif: string;
           whatsapp: string | null;
         };
         ComputedFields: never;
@@ -602,6 +792,7 @@ export type Database = {
           role?: Database['public']['Enums']['type_role'];
           status?: Database['public']['Enums']['statut_profil'];
           telephone?: string | null;
+          type_tarif?: string;
           whatsapp?: string | null;
         };
         Update: {
@@ -616,6 +807,7 @@ export type Database = {
           role?: Database['public']['Enums']['type_role'];
           status?: Database['public']['Enums']['statut_profil'];
           telephone?: string | null;
+          type_tarif?: string;
           whatsapp?: string | null;
         };
         Relationships: [];
@@ -822,11 +1014,11 @@ export type Database = {
         Row: {
           auteur: string | null;
           commentaire: string | null;
-          created_at: string;
-          id: string;
-          note: number;
-          produit_id: string;
-          updated_at: string;
+          created_at: string | null;
+          id: string | null;
+          note: number | null;
+          produit_id: string | null;
+          updated_at: string | null;
         };
         ComputedFields: never;
         Relationships: [
@@ -848,7 +1040,7 @@ export type Database = {
           n5: number | null;
           nb_avis: number | null;
           note_moyenne: number | null;
-          produit_id: string;
+          produit_id: string | null;
         };
         ComputedFields: never;
         Relationships: [
@@ -865,6 +1057,10 @@ export type Database = {
     Functions: {
       a_achete_produit: { Args: { p_produit_id: string }; Returns: boolean };
       accepter_livraison: { Args: { p_order: string }; Returns: undefined };
+      approuver_demande_pro: {
+        Args: { p_demande: string; p_profile: string };
+        Returns: undefined;
+      };
       classement_favoris: {
         Args: { p_limit?: number };
         Returns: {
@@ -901,7 +1097,10 @@ export type Database = {
           total_commande: number;
         }[];
       };
-      confirmer_livraison: { Args: { p_code: string; p_order: string }; Returns: Json };
+      confirmer_livraison: {
+        Args: { p_code: string; p_order: string };
+        Returns: Json;
+      };
       confirmer_vente: { Args: { p_order: string }; Returns: undefined };
       contact_client_commande: {
         Args: { p_order: string };
@@ -922,13 +1121,36 @@ export type Database = {
         };
         Returns: string;
       };
-      decider_retour: { Args: { p_accepte: boolean; p_retour: string }; Returns: undefined };
-      declarer_remise: { Args: { p_montant: number; p_order: string }; Returns: undefined };
+      decider_retour: {
+        Args: { p_accepte: boolean; p_retour: string };
+        Returns: undefined;
+      };
+      declarer_remise: {
+        Args: { p_montant: number; p_order: string };
+        Returns: undefined;
+      };
+      definir_type_tarif: {
+        Args: { p_client: string; p_type: string };
+        Returns: undefined;
+      };
+      demander_correction: {
+        Args: { p_anomalies: string; p_demande: string };
+        Returns: undefined;
+      };
       demander_nouveau_code: { Args: { p_order: string }; Returns: Json };
-      demander_retour: { Args: { p_motif: string; p_order: string }; Returns: string };
+      demander_retour: {
+        Args: { p_motif: string; p_order: string };
+        Returns: string;
+      };
       demarrer_livraison: { Args: { p_order: string }; Returns: undefined };
-      designer_livreur: { Args: { p_livreur: string; p_order: string }; Returns: string };
-      envoyer_feedback_client: { Args: { p_message: string; p_sujet: string }; Returns: string };
+      designer_livreur: {
+        Args: { p_livreur: string; p_order: string };
+        Returns: string;
+      };
+      envoyer_feedback_client: {
+        Args: { p_message: string; p_sujet: string };
+        Returns: string;
+      };
       est_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       est_livreur: { Args: Record<PropertyKey, never>; Returns: boolean };
       est_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -940,8 +1162,15 @@ export type Database = {
           expires_at: string;
         }[];
       };
+      expirer_demandes_pro: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       generer_code_livraison: { Args: { p_order: string }; Returns: string };
-      generer_code_livreur: { Args: Record<PropertyKey, never>; Returns: string };
+      generer_code_livreur: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
       generer_codes_promo: { Args: Record<PropertyKey, never>; Returns: number };
       historique_livreur: {
         Args: { p_periode?: string; p_ref?: string };
@@ -953,9 +1182,17 @@ export type Database = {
           periode_debut: string;
         }[];
       };
-      is_admin_or_livreur: { Args: { allowed_roles: string[] }; Returns: boolean };
+      is_admin_or_livreur: {
+        Args: { allowed_roles: string[] };
+        Returns: boolean;
+      };
       journaliser_livraison: {
-        Args: { p_detail?: string; p_evenement: string; p_livreur: string; p_order: string };
+        Args: {
+          p_detail?: string;
+          p_evenement: string;
+          p_livreur: string;
+          p_order: string;
+        };
         Returns: undefined;
       };
       liste_clients: {
@@ -1002,10 +1239,17 @@ export type Database = {
       };
       livreur_peut_voir_adresse: { Args: { p_addr: string }; Returns: boolean };
       marquer_code_envoye: { Args: { p_order: string }; Returns: undefined };
+      marquer_documents_recus: {
+        Args: { p_demande: string };
+        Returns: undefined;
+      };
       marquer_feedback_lu: { Args: { p_id: string }; Returns: undefined };
       marquer_notification_lue: { Args: { p_id: string }; Returns: undefined };
       marquer_reponse_lue: { Args: { p_id: string }; Returns: undefined };
-      marquer_toutes_notifications_lues: { Args: Record<PropertyKey, never>; Returns: number };
+      marquer_toutes_notifications_lues: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       meilleures_ventes: {
         Args: { p_limit?: number; p_periode?: string; p_ref?: string };
         Returns: {
@@ -1020,21 +1264,58 @@ export type Database = {
       };
       mon_role: { Args: Record<PropertyKey, never>; Returns: string };
       mon_statut: { Args: Record<PropertyKey, never>; Returns: string };
+      mon_type_tarif: { Args: Record<PropertyKey, never>; Returns: string };
       nouveau_code_livraison: { Args: { p_order: string }; Returns: string };
+      offres_pour_moi: {
+        Args: { p_produit: string };
+        Returns: {
+          id: string;
+          libelle: string;
+          prix: number;
+          quantite_base: number;
+        }[];
+      };
       peut_generer_promo: { Args: Record<PropertyKey, never>; Returns: boolean };
+      purger_donnees_demande: {
+        Args: { p_demande: string };
+        Returns: undefined;
+      };
       reassigner_livreur: {
         Args: { p_motif: string; p_nouveau: string; p_order: string };
         Returns: string;
       };
-      refuser_livraison: { Args: { p_motif: string; p_order: string }; Returns: undefined };
-      rembourser_retour: {
-        Args: { p_montant: number; p_reference: string; p_retour: string; p_stock_remis: boolean };
+      refuser_demande: {
+        Args: { p_demande: string; p_motif: string };
         Returns: undefined;
       };
-      repondre_feedback: { Args: { p_id: string; p_reponse: string }; Returns: undefined };
+      refuser_livraison: {
+        Args: { p_motif: string; p_order: string };
+        Returns: undefined;
+      };
+      reglages_pro: { Args: Record<PropertyKey, never>; Returns: Json };
+      rembourser_retour: {
+        Args: {
+          p_montant: number;
+          p_reference: string;
+          p_retour: string;
+          p_stock_remis: boolean;
+        };
+        Returns: undefined;
+      };
+      repondre_feedback: {
+        Args: { p_id: string; p_reponse: string };
+        Returns: undefined;
+      };
+      soumettre_demande_pro: { Args: { p_donnees: Json }; Returns: string };
       tableau_de_bord: { Args: Record<PropertyKey, never>; Returns: Json };
-      valider_code_reception: { Args: { p_code: string; p_order: string }; Returns: Json };
-      valider_et_payer_commande: { Args: { p_order_id: string }; Returns: undefined };
+      valider_code_reception: {
+        Args: { p_code: string; p_order: string };
+        Returns: Json;
+      };
+      valider_et_payer_commande: {
+        Args: { p_order_id: string };
+        Returns: undefined;
+      };
       ventes_par_jour: {
         Args: { p_mois?: string };
         Returns: {
@@ -1079,7 +1360,9 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -1102,7 +1385,9 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -1124,7 +1409,9 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -1146,7 +1433,9 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -1160,16 +1449,15 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
     : never;
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       statut_commande: [
