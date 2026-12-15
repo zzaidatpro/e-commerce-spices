@@ -47,7 +47,7 @@ type Commande = {
   terminee_at: string | null;
 };
 
-const euros = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} DA`;
+const dinar = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} DA`;
 const date = (d: string) =>
   new Date(d).toLocaleString("fr-FR", {
     day: "numeric",
@@ -175,24 +175,24 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <span>
                     {nomProduit(i.produits)} × {i.quantite}
                   </span>
-                  <span className="font-semibold">{euros(Number(i.quantite) * Number(i.prix_facture))}</span>
+                  <span className="font-semibold">{dinar(Number(i.quantite) * Number(i.prix_facture))}</span>
                 </div>
               ))}
             </div>
             <div className="mt-4 pt-4 border-t border-border flex flex-col gap-1 text-xs">
               <div className="flex justify-between text-muted-foreground">
                 <span>Sous-total</span>
-                <span>{euros(sousTotal)}</span>
+                <span>{dinar(sousTotal)}</span>
               </div>
               {Number(order.remise) > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Remise</span>
-                  <span>- {euros(Number(order.remise))}</span>
+                  <span>- {dinar(Number(order.remise))}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-sm">
                 <span>Total</span>
-                <span className="text-shop-orange">{euros(Number(order.total))}</span>
+                <span className="text-shop-orange">{dinar(Number(order.total))}</span>
               </div>
             </div>
           </section>
@@ -254,10 +254,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <section className="border border-border rounded-2xl bg-card p-6 flex flex-col gap-3 text-xs">
               <h2 className="text-sm font-bold text-foreground">Confirmation de la vente</h2>
               <p>Colis remis le {order.remise_at ? date(order.remise_at) : "—"}.</p>
-              <p>Total dû : {euros(Number(order.total))}</p>
+              <p>Total dû : {dinar(Number(order.total))}</p>
               <p>
                 Montant déclaré par le livreur :{" "}
-                {order.montant_declare != null ? euros(Number(order.montant_declare)) : "en attente"}
+                {order.montant_declare != null ? dinar(Number(order.montant_declare)) : "en attente"}
               </p>
               <ConfirmerVenteButton orderId={order.id} pret={montantOk} />
             </section>

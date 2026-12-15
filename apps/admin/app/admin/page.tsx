@@ -16,7 +16,7 @@ type Synthese = {
   fidelite: { codes_valables: number; codes_utilises: number } | null;
 };
 
-const euros = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DA`;
+const dinar = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DA`;
 
 function Carte({
   titre,
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
         <h2 className="text-sm font-bold text-foreground">Aujourd'hui</h2>
         <div className="grid grid-cols-2 gap-4 max-w-xl">
           <Carte titre="Commandes" valeur={s.aujourdhui.commandes} href="/admin/ventes" />
-          <Carte titre="Chiffre d'affaires" valeur={euros(Number(s.aujourdhui.chiffre_affaires))} href="/admin/ventes" />
+          <Carte titre="Chiffre d'affaires" valeur={dinar(Number(s.aujourdhui.chiffre_affaires))} href="/admin/ventes" />
         </div>
       </section>
 

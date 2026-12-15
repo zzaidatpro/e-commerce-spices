@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Briefcase } from 'lucide-react';
 import { FAMILIES, homeContent, type RoleSite } from '@repo/lib';
 
 interface FooterProps {
@@ -83,7 +83,17 @@ export default function Footer({ role }: FooterProps) {
               </h3>
               {renderLinks(section.links, section.isGrid, '')}
             </div>
+            
           ))}
+          <div>
+            <Link
+              href="/espace-professionnel"
+              className="inline-flex items-center gap-2 px-5 py-2.5 border border-shop-dark-green text-shop-dark-green hover:bg-shop-dark-green hover:text-white font-semibold text-sm rounded-xl transition-colors"
+            >
+              <Briefcase className="w-4 h-4" />
+              Espace professionnel B2B
+            </Link>
+          </div>
         </div>
 
         {/* Mobile : accordéon */}

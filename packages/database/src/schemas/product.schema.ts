@@ -18,6 +18,7 @@ export const productSchema = z.object({
   is_featured: z.boolean(),
   slug: z.string().nullable(),
   created_at: z.string(),
+  unite_base : z.string()
 }) satisfies z.ZodType<Tables<'produits'>>;
 
 export const productInsertSchema = z.object({
@@ -36,6 +37,7 @@ export const productInsertSchema = z.object({
   is_featured: z.boolean().optional(),
   slug: z.string().nullable().optional(),
   created_at: z.string().optional(),
+  unite_base : z.string().optional()
 }) satisfies z.ZodType<TablesInsert<'produits'>>;
 
 export const productUpdateSchema = z.object({
@@ -54,6 +56,7 @@ export const productUpdateSchema = z.object({
   is_featured: z.boolean().optional(),
   slug: z.string().nullable().optional(),
   created_at: z.string().optional(),
+  unite_base : z.string().optional(),
 }) satisfies z.ZodType<TablesUpdate<'produits'>>;
 
 // stock

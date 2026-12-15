@@ -8,20 +8,25 @@ export interface CheckoutFormData {
   adresse_complete: string;
   url_google_maps?: string;
   items: Array<{ produit_id: string; quantite: number }>;
+  code_promo?: string;
 }
 
-export async function createOrderAction(data: CheckoutFormData) {
+type Resultat = { success: boolean; orderId?: string; error?: string };
+
+export async function createOrderAction(data: CheckoutFormData): Promise<Resultat> {
   const supabase = await createClient();
 
   const { data: orderId, error } = await supabase.rpc('create_order', {
     p_type_lieu: data.type_lieu,
-    p_adresse: data.adresse_complete,
-    p_url: data.url_google_maps ?? null,
+    p_adresse: data.adresse_complete.trim(),
+    p_url: data.url_google_maps?.trim() || null,
     p_items: data.items,
+    p_promo: data.code_promo?.trim().toUpperCase() || null,
   });
 
-  if (error) throw new Error(error.message);
+  if (error) return { success: false, error: error.message };
 
   revalidatePath('/dashboard');
-  return { success: true, orderId };
+  revalidatePath('/orders');
+  return { success: true, orderId: orderId as string };
 }

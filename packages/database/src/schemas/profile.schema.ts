@@ -17,6 +17,7 @@ export const profileSchema = z.object({
   code_livreur: z.string().length(6).nullable(),
   peut_generer_promo: z.boolean(),
   created_at: z.string(),
+  type_tarif: z.string(),
 }) satisfies z.ZodType<Tables<'profiles'>>;
 
 export const profileInsertSchema = z.object({
@@ -31,9 +32,10 @@ export const profileInsertSchema = z.object({
   status: statutProfilSchema.optional(),
   peut_generer_promo: z.boolean().optional(),
   created_at: z.string().optional(),
+  type_tarif: z.string(),
 }) satisfies z.ZodType<TablesInsert<'profiles'>>;
 
-// code_livreur n'est jamais modifiable : il est généré par trigger et figé
+// code_livreur n'est jamais modifiable : il est généré par un trigger
 export const profileUpdateSchema = z.object({
   nom: z.string().optional(),
   prenom: z.string().optional(),

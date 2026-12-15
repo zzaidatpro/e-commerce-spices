@@ -16,7 +16,7 @@ interface OrderHistoryMoleculeProps {
   orders?: OrderRecord[];
 }
 
-const euros = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} DA`;
+const dinar = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} DA`;
 
 export const OrderHistoryMolecule = ({ orders = [] }: OrderHistoryMoleculeProps) => {
   return (
@@ -55,7 +55,7 @@ export const OrderHistoryMolecule = ({ orders = [] }: OrderHistoryMoleculeProps)
 
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-extrabold text-shop-orange">
-                    {euros(Number(order.total))}
+                    {dinar(Number(order.total))}
                   </span>
 
                   <span

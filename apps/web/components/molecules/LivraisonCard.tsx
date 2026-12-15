@@ -31,7 +31,7 @@ export type Livraison = {
 const bouton = 'px-4 py-2 text-white text-xs font-bold rounded-xl disabled:opacity-50';
 const champ = 'px-3 py-2 border border-border rounded-xl bg-background text-foreground text-sm';
 
-const euros = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DA`;
+const dinar = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DA`;
 const nomProduit = (p: Ligne['produits']) => (Array.isArray(p) ? p[0]?.nom : p?.nom) ?? 'Produit';
 
 function Message({ msg }: { msg: Msg }) {
@@ -282,7 +282,7 @@ export function LivraisonCard({ livraison, contact }: { livraison: Livraison; co
       {livraison.montant_declare != null && !terminee && (
         <p className="flex items-center gap-2 text-muted-foreground">
           <Wallet className="w-4 h-4" />
-          Montant déclaré : {euros(Number(livraison.montant_declare))} · en attente de la confirmation du manager
+          Montant déclaré : {dinar(Number(livraison.montant_declare))} · en attente de la confirmation du manager
         </p>
       )}
 
