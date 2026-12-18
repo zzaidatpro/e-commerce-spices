@@ -49,6 +49,12 @@ export default async function ClientsPage({
     return <p className="text-xs text-destructive">Erreur de chargement : {error.message}</p>;
   }
 
+  // Comptes ayant une demande pro en cours (lecture via fonction dédiée, voir ci-dessous)
+  const { data: idsBruts } = await auth.supabase.rpc('comptes_avec_demande_pro_ouverte');
+  const idsAvecDemande = new Set<string>(
+    ((idsBruts ?? []) as { profile_id: string }[]).map((d) => d.profile_id)
+  );
+
   const lignes: ClientLigne[] = data ?? [];
   const recherche = (q ?? '').trim().toLowerCase();
 
@@ -65,7 +71,7 @@ export default async function ClientsPage({
         <div>
           <h1 className="text-xl font-bold text-foreground">Clients</h1>
           <p className="text-xs text-muted-foreground">
-            {clients.length} client(s){isAdmin}
+            {clients.length} client(s){!isAdmin && ' · lecture seule'}
           </p>
         </div>
 
@@ -109,9 +115,7 @@ export default async function ClientsPage({
 
                 return (
                   <tr key={c.id} className="hover:bg-muted/30">
-                    <td className="p-4 font-semibold text-foreground">
-                      {nomComplet || 'Sans nom'}
-                    </td>
+                    <td className="p-4 font-semibold text-foreground">{nomComplet || 'Sans nom'}</td>
                     <td className="p-4">
                       <div className="text-muted-foreground">{c.email ?? '—'}</div>
                       {c.telephone && (
@@ -138,17 +142,17 @@ export default async function ClientsPage({
                       {new Date(c.created_at).toLocaleDateString('fr-FR')}
                     </td>
                     <td className="p-4">
-                      <span
-                        className={`px-2 py-1 rounded-full text-[10px] font-bold ${
-                          STATUT_STYLE[statut] ?? ''
-                        }`}
-                      >
+                      <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${STATUT_STYLE[statut] ?? ''}`}>
                         {STATUT_LABEL[statut] ?? statut}
                       </span>
                     </td>
                     {isAdmin && (
                       <td className="p-4 text-right">
-                        <ClientStatutButton clientId={c.id} statut={statut} />
+                        <ClientStatutButton
+                          clientId={c.id}
+                          statut={statut}
+                          demandeProOuverte={idsAvecDemande.has(c.id)}
+                        />
                       </td>
                     )}
                   </tr>
