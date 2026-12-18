@@ -9,8 +9,12 @@ type Reglages = {
 
 export default async function EspaceProfessionnelPage() {
   const supabase = await createClient();
-  const { data } = await supabase.rpc('reglages_pro');
-  const reglages = data as Reglages;
+
+  const [{ data: reglagesBruts }, { data: session }] = await Promise.all([
+    supabase.rpc('reglages_pro'),
+    supabase.auth.getUser(),
+  ]);
+  const reglages = reglagesBruts as Reglages;
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-12 flex flex-col gap-8">
@@ -29,7 +33,13 @@ export default async function EspaceProfessionnelPage() {
         </p>
       </header>
 
-      <FormulaireDemandePro />
+      {session.user ? (
+        <p className="p-4 rounded-xl border border-border text-sm text-muted-foreground">
+          Vous êtes connecté. Déconnectez-vous pour créer un compte professionnel.
+        </p>
+      ) : (
+        <FormulaireDemandePro />
+      )}
     </main>
   );
 }
