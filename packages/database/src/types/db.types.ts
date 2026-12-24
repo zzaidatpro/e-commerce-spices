@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "adresses_livraison": {
                   Row: {
@@ -345,14 +363,14 @@ isOneToOne: false
                   ]
                 },"produits": {
                   Row: {
-                    "created_at": string,"description": string | null,"family": string | null,"id": string,"image_url": string | null,"is_best_seller": boolean,"is_featured": boolean,"nom": string,"origin": string | null,"prix_unitaire": number,"region": string | null,"sku": string | null,"slug": string | null,"stock": number,"unite_base": string,"weight": string | null
+                    "created_at": string,"description": string | null,"family": string | null,"id": string,"image_url": string | null,"is_best_seller": boolean,"is_featured": boolean,"nom": string,"origin": string | null,"poids_unitaire": number | null,"prix_unitaire": number,"region": string | null,"sku": string | null,"slug": string | null,"stock": number,"unite_base": string,"weight": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string | null,"family"?: string | null,"id"?: string,"image_url"?: string | null,"is_best_seller"?: boolean,"is_featured"?: boolean,"nom": string,"origin"?: string | null,"prix_unitaire": number,"region"?: string | null,"sku"?: string | null,"slug"?: string | null,"stock"?: number,"unite_base"?: string,"weight"?: string | null
+                    "created_at"?: string,"description"?: string | null,"family"?: string | null,"id"?: string,"image_url"?: string | null,"is_best_seller"?: boolean,"is_featured"?: boolean,"nom": string,"origin"?: string | null,"poids_unitaire"?: number | null,"prix_unitaire": number,"region"?: string | null,"sku"?: string | null,"slug"?: string | null,"stock"?: number,"unite_base"?: string,"weight"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string | null,"family"?: string | null,"id"?: string,"image_url"?: string | null,"is_best_seller"?: boolean,"is_featured"?: boolean,"nom"?: string,"origin"?: string | null,"prix_unitaire"?: number,"region"?: string | null,"sku"?: string | null,"slug"?: string | null,"stock"?: number,"unite_base"?: string,"weight"?: string | null
+                    "created_at"?: string,"description"?: string | null,"family"?: string | null,"id"?: string,"image_url"?: string | null,"is_best_seller"?: boolean,"is_featured"?: boolean,"nom"?: string,"origin"?: string | null,"poids_unitaire"?: number | null,"prix_unitaire"?: number,"region"?: string | null,"sku"?: string | null,"slug"?: string | null,"stock"?: number,"unite_base"?: string,"weight"?: string | null
                   }
                   Relationships: [
                     
@@ -536,6 +554,11 @@ isOneToOne: false
               "client_nom": string,"client_prenom": string,"commande_id": string,"confirmee_le": string,"jours_restants": number,"total_commande": number
             }[]
                            },
+"comptes_avec_demande_pro_ouverte":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "profile_id": string
+            }[]
+                           },
 "confirmer_livraison":
 { Args: { "p_code": string,"p_order": string }; Returns: Json
                            },
@@ -548,7 +571,7 @@ isOneToOne: false
             }[]
                            },
 "create_order":
-{ Args: { "p_adresse": string,"p_items": Json,"p_type_lieu": Database["public"]['Enums']["type_emplacement"],"p_url": string }; Returns: string
+{ Args: { "p_adresse": string,"p_items": Json,"p_promo"?: string,"p_type_lieu": Database["public"]['Enums']["type_emplacement"],"p_url": string }; Returns: string
                            },
 "decider_retour":
 { Args: { "p_accepte": boolean,"p_retour": string }; Returns: undefined
@@ -590,6 +613,9 @@ isOneToOne: false
 { Args: { "p_order": string }; Returns: {
               "envoye_at": string,"existe": boolean,"expires_at": string
             }[]
+                           },
+"exiger_compte_approuve":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "expirer_demandes_pro":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -832,7 +858,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "statut_commande": ["en_attente", "payée", "expédiée", "livrée", "annulée", "confirmée", "remboursée", "terminée"],"statut_profil": ["pending", "approved", "blocked"],"type_emplacement": ["maison", "magasin", "depot"],"type_role": ["client", "admin", "livreur", "manager"],"user_role": ["client", "admin"]
           }

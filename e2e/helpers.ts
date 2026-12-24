@@ -1,6 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
-import { lireComptes,Compte, type Role } from './comptes-store';
+import { lireComptes, Compte, type Role } from './comptes-store';
+import path from 'node:path';
+import { config as charger } from 'dotenv';
+
+charger({ path: path.resolve(__dirname, '..', 'apps', 'admin', '.env.test'), override: true });
 
 export type { Role };
 export const WEB = 'http://localhost:3000';
@@ -42,12 +46,22 @@ export async function loginAdmin(page: Page, role: Role) {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
-export async function creerProduitAvecCommande(clientId: string, nomProduit: string): Promise<{ produitId: string; commandeId: string }> {
+export async function creerProduitAvecCommande(
+  clientId: string,
+  nomProduit: string,
+): Promise<{ produitId: string; commandeId: string }> {
   const admin = clientAdmin();
 
   const { data: produit, error: errProduit } = await admin
     .from('produits')
-    .insert({ nom: nomProduit, slug: `${nomProduit.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`, prix_unitaire: 100, stock: 10 })
+    .insert({
+      nom: nomProduit,
+      slug: `${nomProduit.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
+      prix_unitaire: 100,
+      stock: 10,
+      poids_unitaire: 100,
+      unite_base: 'g',
+    })
     .select('id')
     .single();
   if (errProduit) throw errProduit;
@@ -98,4 +112,38 @@ export async function loginWebAvec(page: Page, email: string) {
   await page.locator('input[type="password"]').fill(PWD);
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
   await expect(page.getByTitle('Déconnexion')).toBeVisible({ timeout: 15_000 });
+}
+
+export async function creerProduitGros(): Promise<{ produitId: string; offreId: string }> {
+  const admin = clientAdmin();
+  const suffixe = Date.now().toString(36);
+
+  const { data: produit, error: errProduit } = await admin
+    .from('produits')
+    .insert({
+      nom: `Cumin gros ${suffixe}`,
+      slug: `cumin-gros-${suffixe}`,
+      prix_unitaire: 1000,
+      stock: 1_000_000,
+      unite_base: 'g',
+    })
+    .select('id')
+    .single();
+  if (errProduit) throw errProduit;
+
+  const { data: offre, error: errOffre } = await admin
+    .from('conditionnements')
+    .insert({
+      produit_id: produit.id,
+      tarif: 'gros',
+      libelle: 'Sac 5 kg',
+      quantite_base: 5000,
+      prix: 12000,
+      actif: true,
+    })
+    .select('id')
+    .single();
+  if (errOffre) throw errOffre;
+
+  return { produitId: produit.id, offreId: offre.id };
 }

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ADMIN, loginAdmin, comptes, creerProduitAvecCommande } from './helpers';
+import { ADMIN, loginAdmin, comptes, creerProduitAvecCommande } from '../helpers';
 
 const URL_PRODUIT = /\/admin\/products\/[0-9a-f-]{36}$/;
 

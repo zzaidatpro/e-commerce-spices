@@ -114,6 +114,9 @@ jobs:
       - store_artifacts:
           path: playwright-report
           destination: playwright-report
+      - run:
+          name: Tests d'intégration
+          command: pnpm --filter admin test:int
 
 workflows:
   quality-check:

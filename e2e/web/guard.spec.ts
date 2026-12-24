@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { WEB, loginWeb } from './helpers';
+import { WEB, loginWeb } from '../helpers';
 
 test('invité : /livraisons renvoie vers l’accueil', async ({ page }) => {
   await page.goto(`${WEB}/livraisons`);

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ADMIN, WEB, loginAdmin, loginWeb } from './helpers';
+import { ADMIN, WEB, loginAdmin, loginWeb } from '../helpers';
 
 test('client → staff : message, réponse, notifications des deux côtés', async ({ browser }) => {
   const sujet = `E2E ${Date.now()}`;

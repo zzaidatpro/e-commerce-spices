@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ADMIN, WEB, comptes, creerCommandePayee, loginAdmin, loginWeb } from './helpers';
+import { ADMIN, WEB, comptes, creerCommandePayee, loginAdmin, loginWeb } from '../helpers';
 
 test('désignation, code, validation et acceptation par le livreur', async ({ browser }) => {
   const c = comptes();

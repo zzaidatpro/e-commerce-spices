@@ -7,7 +7,6 @@ import {
   demanderCorrectionAction,
   refuserDemandeAction,
   approuverDemandeAction,
-  renvoyerInvitationAction,
 } from '@/actions/actionDemandesPro';
 
 const champ = 'w-full px-3 py-2 border border-border rounded-xl bg-background text-xs';
@@ -89,7 +88,7 @@ export function DecisionDemande({ id, statut }: { id: string; statut: string }) 
           onClick={() => lancer(() => approuverDemandeAction(id))}
           className={`${bouton} bg-green-600 self-start`}
         >
-          Approuver et inviter
+          Approuver
         </button>
         <DecisionTexte
           libelle="Refuser"
@@ -103,22 +102,6 @@ export function DecisionDemande({ id, statut }: { id: string; statut: string }) 
           placeholder="Motif du refus"
           danger
         />
-        {erreur && <span className="text-destructive">{erreur}</span>}
-      </div>
-    );
-  }
-
-  if (statut === 'approuvee') {
-    return (
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={() => lancer(() => renvoyerInvitationAction(id))}
-          className={`${bouton} bg-shop-orange self-start`}
-        >
-          Renvoyer l'invitation
-        </button>
         {erreur && <span className="text-destructive">{erreur}</span>}
       </div>
     );

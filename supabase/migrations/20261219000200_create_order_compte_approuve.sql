@@ -1,4 +1,3 @@
--- create_order : compte approuvé, remise promo (détail), offres gros, TVA
 drop function if exists public.create_order(type_emplacement, text, text, jsonb);
 drop function if exists public.create_order(type_emplacement, text, text, jsonb, text);
 

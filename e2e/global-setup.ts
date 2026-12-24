@@ -48,6 +48,7 @@ export default async function globalSetup() {
       prenom: PRENOMS[role],
       role,
       status: 'approved',
+      type_tarif: 'detail',
     });
     if (errProfil) throw errProfil;
 

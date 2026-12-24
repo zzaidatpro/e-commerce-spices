@@ -12,7 +12,7 @@ const crees: string[] = [];
 
 type Compte = { id: string; email: string };
 
-async function creer(role: 'admin' | 'manager' | 'client'): Promise<Compte> {
+async function creer(role: 'admin' | 'manager'): Promise<Compte> {
   const email = `${role}-pro-${suffixe}-${crees.length}@test.local`;
   const { data, error } = await admin.auth.admin.createUser({
     email,
@@ -42,10 +42,33 @@ async function connecte(email: string): Promise<SupabaseClient> {
   return c;
 }
 
+// Le compte est créé à l'inscription, puis la demande est soumise depuis sa session
+async function creerCompteEtDemande(email: string) {
+  const { data: compte, error: errCompte } = await admin.auth.admin.createUser({
+    email,
+    password: PWD,
+    email_confirm: true,
+  });
+  if (errCompte) throw errCompte;
+  crees.push(compte.user.id);
+
+  const session = await connecte(email);
+  const { data: reference, error } = await session.rpc('soumettre_demande_pro', {
+    p_donnees: { ...DONNEES_VALIDES },
+  });
+  if (error) throw error;
+
+  return {
+    profileId: compte.user.id,
+    reference: reference as string,
+    session,
+  };
+}
+
 const DONNEES_VALIDES = {
   raison_sociale: 'Épicerie Test SARL',
-  nom_contact: 'Contact Test',
-  email: '',
+  prenom: 'Contact',
+  nom: 'Test',
   telephone: '0550123456',
   adresse: '12 rue de la Liberté',
   wilaya: 'Alger',
@@ -60,41 +83,37 @@ const DONNEES_VALIDES = {
 describe('demandes professionnelles : traitement admin', () => {
   let admin_s: SupabaseClient;
   let manager_s: SupabaseClient;
-  let anonyme: SupabaseClient;
   let demandeId: string;
   let demandeCorrigeeId: string;
+  let profilCorrige: string;
+  let sessionCorrige: SupabaseClient;
+  let referenceCorrigee: string;
 
   beforeAll(async () => {
     const compteAdmin = await creer('admin');
     const compteManager = await creer('manager');
     admin_s = await connecte(compteAdmin.email);
     manager_s = await connecte(compteManager.email);
-    anonyme = createClient(URL, ANON, { auth: { persistSession: false } });
 
-    const emailA = `pro-a-${suffixe}@test.local`;
-    const { data: refA, error: errA } = await anonyme.rpc('soumettre_demande_pro', {
-      p_donnees: { ...DONNEES_VALIDES, email: emailA },
-    });
-    if (errA) throw errA;
-    expect(refA).toMatch(/^PRO-/);
-
-    const { data: lignes } = await admin
+    const a = await creerCompteEtDemande(`pro-a-${suffixe}@test.local`);
+    expect(a.reference).toMatch(/^PRO-/);
+    const { data: ligneA } = await admin
       .from('demandes_pro')
       .select('id')
-      .eq('reference', refA as string);
-    demandeId = lignes![0].id;
+      .eq('reference', a.reference)
+      .single();
+    demandeId = ligneA!.id;
 
-    const emailB = `pro-b-${suffixe}@test.local`;
-    const { data: refB, error: errB } = await anonyme.rpc('soumettre_demande_pro', {
-      p_donnees: { ...DONNEES_VALIDES, email: emailB },
-    });
-    if (errB) throw errB;
-
-    const { data: lignesB } = await admin
+    const b = await creerCompteEtDemande(`pro-b-${suffixe}@test.local`);
+    const { data: ligneB } = await admin
       .from('demandes_pro')
       .select('id')
-      .eq('reference', refB as string);
-    demandeCorrigeeId = lignesB![0].id;
+      .eq('reference', b.reference)
+      .single();
+    demandeCorrigeeId = ligneB!.id;
+    profilCorrige = b.profileId;
+    sessionCorrige = b.session;
+    referenceCorrigee = b.reference;
   });
 
   afterAll(async () => {
@@ -126,7 +145,7 @@ describe('demandes professionnelles : traitement admin', () => {
   it('l’approbation est refusée hors documents_recus', async () => {
     const { error } = await admin_s.rpc('approuver_demande_pro', {
       p_demande: demandeCorrigeeId,
-      p_profile: (await creer('client')).id,
+      p_profile: profilCorrige,
     });
     expect(error).not.toBeNull();
     expect(error!.message).toMatch(/documents non reçus/);
@@ -157,17 +176,11 @@ describe('demandes professionnelles : traitement admin', () => {
   });
 
   it('la resoumission après correction garde la même référence', async () => {
-    const { data: avant } = await admin
-      .from('demandes_pro')
-      .select('reference, email')
-      .eq('id', demandeCorrigeeId)
-      .single();
-
-    const { data: apres, error } = await anonyme.rpc('soumettre_demande_pro', {
-      p_donnees: { ...DONNEES_VALIDES, email: avant!.email, rib: '20000000000000000001' },
+    const { data: apres, error } = await sessionCorrige.rpc('soumettre_demande_pro', {
+      p_donnees: { ...DONNEES_VALIDES, rib: '20000000000000000001' },
     });
-    expect(error).toBeNull();
-    expect(apres).toBe(avant!.reference);
+    expect(error, error?.message).toBeNull();
+    expect(apres).toBe(referenceCorrigee);
 
     const { data } = await admin.from('demandes_pro').select('statut').eq('id', demandeCorrigeeId).single();
     expect(data!.statut).toBe('soumise');

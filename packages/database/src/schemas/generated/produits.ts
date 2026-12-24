@@ -11,6 +11,7 @@ export const produitsRow = z.object({
   is_featured: z.boolean(),
   nom: z.string(),
   origin: z.string().nullable(),
+  poids_unitaire: z.number().nullable(),
   prix_unitaire: z.number(),
   region: z.string().nullable(),
   sku: z.string().nullable(),

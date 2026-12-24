@@ -18,12 +18,19 @@ const VALEURS_CHECK: Record<string, string[]> = {
 
 type Colonne = { nom: string; type: string };
 
-// Valeurs des enums PostgreSQL, lues dans le bloc Enums (premiere occurrence)
+// Ne parcourir que le schema public : le fichier contient aussi graphql_public
+function blocPublic(texte: string): string {
+  const debut = texte.indexOf('"public": {');
+  return debut < 0 ? texte : texte.slice(debut);
+}
+
+// Valeurs des enums PostgreSQL, lues dans le bloc Enums du schema public
 function lireEnums(texte: string): Record<string, string[]> {
-  const debut = texte.indexOf('Enums: {');
+  const t = blocPublic(texte);
+  const debut = t.indexOf('Enums: {');
   if (debut < 0) return {};
-  const fin = texte.indexOf('}', debut);
-  const bloc = texte.slice(debut, fin);
+  const fin = t.indexOf('}', debut);
+  const bloc = t.slice(debut, fin);
 
   const enums: Record<string, string[]> = {};
   const re = /"(\w+)":\s*([^,]+)/g;
@@ -37,10 +44,11 @@ function lireEnums(texte: string): Record<string, string[]> {
 
 // Tables et colonnes, lues dans le bloc Tables du schema public
 function lireTables(texte: string): Record<string, Colonne[]> {
-  const debut = texte.indexOf('Tables: {');
-  const fin = texte.indexOf('Views: {', debut);
+  const t = blocPublic(texte);
+  const debut = t.indexOf('Tables: {');
+  const fin = t.indexOf('Views: {', debut);
   if (debut < 0 || fin < 0) return {};
-  const bloc = texte.slice(debut, fin);
+  const bloc = t.slice(debut, fin);
 
   const tables: Record<string, Colonne[]> = {};
   const reTable = /"(\w+)":\s*\{\s*Row:\s*\{([^}]*)\}/g;

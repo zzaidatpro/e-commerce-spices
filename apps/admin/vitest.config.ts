@@ -11,6 +11,7 @@ export default defineConfig({
       'tests/**/*.test.ts',
     ],
     testTimeout: 30_000,
+    fileParallelism: false,
   },
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, '.') },
