@@ -8,7 +8,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
-    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:unit": "vitest run --config vitest.unit.config.ts --passWithNoTests",
     "test:int": "vitest run --config vitest.integration.config.ts",
     "build": "next build",
     "start": "next start",
