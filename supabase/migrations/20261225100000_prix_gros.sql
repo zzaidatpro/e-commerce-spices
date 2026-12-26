@@ -8,6 +8,12 @@ declare
   v_attendu constant int := 68;
   v_maj int;
 begin
+  -- Fresh database: products are loaded by seed.sql which runs after migrations.
+  -- seed.sql already applies this same pricing update, so skip here.
+  if not exists (select 1 from public.produits limit 1) then
+    return;
+  end if;
+
   with saisie (slug, libelle, quantite, prix, actif) as (
     values
       ('pink-peppercorn', 'Sac 1kg', 10, 12000, false),
