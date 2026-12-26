@@ -2,14 +2,16 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Menu, X, ShoppingCart } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Logo from "../atoms/logo";
 import NavBar from "../molecules/navBar";
 import AdminBar from "../molecules/AdminBar";
-import { Badge } from "@repo/ui";
 import { menuPourRole, type RoleSite } from "@repo/lib";
-import { useCart } from "@/lib-web/useCart";
 import { NotificationBell } from "@/components/molecules/NotificationBell";
+import { CartSheet } from "@/components/molecules/CartSheet";
+import { IconePanier } from "@/components/molecules/IconePanier";
+import { useTarif } from "@/lib-web/useTarif";
+import { NavGros } from "@/components/molecules/NavGros";
 
 interface HeaderProps {
   role: RoleSite;
@@ -17,10 +19,9 @@ interface HeaderProps {
 
 export default function Header({ role }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { totalItems, isHydrated } = useCart();
-
+  const [cartOuvert, setCartOuvert] = useState(false)
   const estLivreur = role === "livreur";
-  const quantite = isHydrated ? totalItems : 0;
+  const estGros = useTarif() === "gros";
   const liens = menuPourRole(role);
 
   return (
@@ -32,7 +33,7 @@ export default function Header({ role }: HeaderProps) {
 
         {/* Menu bureau : à partir de 900px */}
         <div className="hidden min-[900px]:flex items-center justify-center flex-1 px-8">
-          <NavBar role={role} />
+          {estGros ? <NavGros /> : <NavBar role={role} />}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -40,20 +41,7 @@ export default function Header({ role }: HeaderProps) {
           <NotificationBell />
 
           {/* Panier : visible sur toutes les tailles, sauf pour le livreur */}
-          {!estLivreur && (
-            <Link
-              href="/cart"
-              className="p-2 text-foreground hover:text-shop-orange relative transition-colors"
-              aria-label="Panier"
-            >
-              <ShoppingCart className="w-5 h-5" />
-              {quantite > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 bg-shop-light-green text-white text-[9px] font-bold">
-                  {quantite}
-                </Badge>
-              )}
-            </Link>
-          )}
+          {!estLivreur && <IconePanier onOuvrir={() => setCartOuvert(true)} />}
 
           {/* Burger : en dessous de 900px */}
           <div className="flex min-[900px]:hidden items-center ml-1">
@@ -73,20 +61,25 @@ export default function Header({ role }: HeaderProps) {
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
             Navigation
           </span>
-          <div className="flex flex-col gap-2 w-full">
-            {liens.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className="text-sm font-medium text-foreground hover:text-shop-orange transition-colors py-2 border-b border-border/40"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          {estGros ? (
+            <NavGros variante="mobile" onClick={() => setIsOpen(false)} />
+          ) : (
+            <div className="flex flex-col gap-2 w-full">
+              {liens.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className="text-sm font-medium text-foreground hover:text-shop-orange transition-colors py-2 border-b border-border/40"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       )}
+      <CartSheet isOpen={cartOuvert} onClose={() => setCartOuvert(false)} />
     </header>
   );
 }

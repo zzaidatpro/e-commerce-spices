@@ -10,7 +10,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 
     {
-      cookieOptions: { name: AUTH_COOKIE_NAME },
+      cookieOptions: { name: AUTH_COOKIE_NAME, maxAge : undefined },
       cookies: {
         getAll() {
           return cookieStore.getAll();

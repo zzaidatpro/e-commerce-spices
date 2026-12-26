@@ -1,1 +1,1 @@
-select pg_get_functiondef('public.create_order'::regproc);
+select column_name, data_type from information_schema.columns where table_name = 'adresses_livraison';

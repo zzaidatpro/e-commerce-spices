@@ -1,0 +1,1 @@
+select role, type_tarif, status from public.profiles where type_tarif = 'gros' limit 5;
