@@ -115,8 +115,11 @@ jobs:
           path: playwright-report
           destination: playwright-report
       - run:
-          name: Tests d'intégration
+          name: Tests d'intégration admin
           command: pnpm --filter admin test:int
+      - run:
+          name: Tests d'intégration web
+          command: pnpm --filter web test:int
 
 workflows:
   quality-check:

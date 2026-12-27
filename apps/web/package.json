@@ -8,13 +8,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "pnpm test && pnpm test:e2e",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run --config vitest.unit.config.ts && vitest run --config vitest.dom.config.ts",
+    "test:dom": "vitest run --config vitest.dom.config.ts",
+    "test": "pnpm test:unit && pnpm test:dom",
+    "test:int": "vitest run --config vitest.integration.config.ts"
   },
   "keywords": [],
   "author": "",

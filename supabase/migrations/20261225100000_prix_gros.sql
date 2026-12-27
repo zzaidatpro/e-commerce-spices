@@ -8,6 +8,10 @@ declare
   v_attendu constant int := 68;
   v_maj int;
 begin
+  if not exists (select 1 from public.produits) then
+    raise notice 'Prix gros ignorés : aucun produit au moment de la migration (seed chargé après).';
+    return;
+  end if;
   with saisie (slug, libelle, quantite, prix, actif) as (
     values
       ('pink-peppercorn', 'Sac 1kg', 10, 12000, false),

@@ -30,7 +30,7 @@ export default function CheckoutGrosClient({ minimum, adresses }: Props) {
         <p className="text-sm text-muted-foreground">
           Votre commande gros a bien été enregistrée. Notre équipe vous contactera pour la livraison.
         </p>
-        <Link href="/dashboard" className="mt-4 px-6 py-3 bg-shop-orange text-white rounded-xl font-bold">
+        <Link href="/gros/commandes" className="mt-4 px-6 py-3 bg-shop-orange text-white rounded-xl font-bold">
           Voir mes commandes
         </Link>
       </div>

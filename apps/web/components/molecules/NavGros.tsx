@@ -6,7 +6,7 @@ import { MapPin, Package, User, Heart, Projector, Sprout } from "lucide-react";
 
 const LIENS = [
   { href: "/gros/adresses", label: "Adresses", icon: MapPin },
-  { href: "/gros/panier", label: "Mes commandes", icon: Package },
+  { href: "/gros/commandes", label: "Mes commandes", icon: Package },
   { href: "/gros/compte", label: "Mon compte", icon: User },
   { href: "/gros/favoris", label: "Mes favoris", icon: Heart },
   { href: "/gros", label: "Produits", icon: Sprout },

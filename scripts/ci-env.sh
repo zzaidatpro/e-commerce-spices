@@ -5,7 +5,7 @@ set -euo pipefail
 STATUS="$(pnpm exec supabase status -o env)"
 
 lire() {
-  printf '%s\n' "$STATUS" | grep "^$1=" | cut -d= -f2- | tr -d '"'
+  printf '%s\n' "$STATUS" | grep "^$1=" | cut -d= -f2- | tr -d '"' || true
 }
 
 ANON="$(lire ANON_KEY)"
@@ -23,13 +23,15 @@ case "$API" in
   *) echo "API_URL non locale, refus d'écrire .env.test" >&2; exit 1 ;;
 esac
 
-mkdir -p apps/admin
-{
-  echo "SUPABASE_URL=$API"
-  echo "SUPABASE_ANON_KEY=$ANON"
-  echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE"
-  echo "NEXT_PUBLIC_SUPABASE_URL=$API"
-  echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON"
-} > apps/admin/.env.test
-
-echo "apps/admin/.env.test écrit pour la base locale ($API)"
+for APP in admin web; do
+  mkdir -p "apps/$APP"
+  {
+    echo "SUPABASE_URL=$API"
+    echo "SUPABASE_ANON_KEY=$ANON"
+    echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE"
+    echo "NEXT_PUBLIC_SUPABASE_URL=$API"
+    echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON"
+    echo "TEST_PASSWORD=${TEST_PASSWORD:?TEST_PASSWORD requis}" >> "apps/$APP/.env.test"
+  } > "apps/$APP/.env.test"
+  echo "apps/$APP/.env.test écrit pour la base locale ($API)"
+done

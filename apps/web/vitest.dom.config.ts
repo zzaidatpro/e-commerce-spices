@@ -8,12 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
-    include: ['**/*.test.{ts,tsx}'],
-    fileParallelism: false,
+    include: ['tests/dom/**/*.test.{ts,tsx}'],
   },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './'),
-    },
-  },
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, './') } },
 });

@@ -25,3 +25,19 @@ export async function marquerReponseLueAction(id: string): Promise<Resultat> {
   revalidatePath('/dashboard');
   return { ok: true, message: 'Réponse marquée comme lue.' };
 }
+
+export async function envoyerNoteGros(sujet: string, message: string): Promise<Resultat> {
+  if (!sujet.trim() || !message.trim()) {
+    return { ok: false, message: 'Le sujet et le message sont requis.' };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('envoyer_feedback_client', {
+    p_sujet: sujet.trim(),
+    p_message: message.trim(),
+  });
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath('/gros/compte');
+  return { ok: true, message: 'Votre note a été transmise à l\'équipe.' };
+}

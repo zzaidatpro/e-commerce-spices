@@ -13,8 +13,6 @@
     },
     "typecheck": {},
     "lint": {},
-    "test:unit": {
-      "outputs": ["coverage/**"]
-    }
+    "test:unit": {}
   }
 }
