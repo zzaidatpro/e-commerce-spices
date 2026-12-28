@@ -111,7 +111,7 @@ export function NotificationBell() {
         {ouvert && (
           <div
             data-testid="notif-list"
-            className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-background border border-border rounded-xl shadow-2xl z-50"
+            className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 mt-2 sm:w-80 max-h-96 overflow-y-auto bg-background border border-border rounded-xl shadow-2xl z-50"
           >
             {items.length === 0 && (
               <p className="p-4 text-xs text-muted-foreground">Aucune notification.</p>
@@ -155,7 +155,7 @@ export function NotificationBell() {
           return (
             <div
               key={t.id}
-              className="flex items-start gap-3 w-72 p-3 bg-background border border-shop-orange/40 rounded-xl shadow-xl text-xs"
+              className="flex items-start gap-3 w-72 max-w-[calc(100vw-2rem)] p-3 bg-background border border-shop-orange/40 rounded-xl shadow-xl text-xs"
             >
               <Icone className="w-4 h-4 mt-0.5 text-shop-orange shrink-0" />
               <div>

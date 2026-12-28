@@ -56,8 +56,8 @@ export default async function FavorisPage({
         </div>
       </div>
 
-      <div className="border border-border rounded-2xl bg-card overflow-hidden">
-        <table className="w-full text-left text-xs">
+      <div className="border border-border rounded-2xl bg-card overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-left text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/50 text-muted-foreground font-semibold">
               <th className="p-4 w-12">Rang</th>

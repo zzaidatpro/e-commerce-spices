@@ -80,7 +80,7 @@ export default async function ModificationsGrosPage() {
                 {profil?.telephone ? ` · ${profil.telephone}` : ''} · demandée le {date(d.created_at)}
               </p>
 
-              <table className="w-full text-left">
+              <div className="overflow-x-auto"><table className="w-full min-w-[22rem] text-left">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">
                     <th className="py-1 font-semibold">Champ</th>
@@ -99,7 +99,7 @@ export default async function ModificationsGrosPage() {
                     ),
                   )}
                 </tbody>
-              </table>
+              </table></div>
 
               {['envoyee', 'recue', 'documents_demandes'].includes(d.statut) && d.echeance_documents && (
                 <p className={new Date(d.echeance_documents) < new Date() ? 'text-destructive' : 'text-muted-foreground'}>

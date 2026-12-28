@@ -204,7 +204,7 @@ export const AdminBar = ({ className }: AdminBarProps) => {
 
       {/* Popover / Bandeau déroulant sous les icônes */}
       {activeForm && !user && (
-        <div className="absolute right-0 mt-2 w-72 sm:w-80 p-4 bg-background border border-border/80 rounded-xl shadow-2xl z-50 flex flex-col gap-3 backdrop-blur-md animate-in fade-in-50 slide-in-from-top-2 duration-200">
+        <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 mt-2 sm:w-80 p-4 bg-background border border-border/80 rounded-xl shadow-2xl z-50 flex flex-col gap-3 backdrop-blur-md animate-in fade-in-50 slide-in-from-top-2 duration-200">
           
           <div className="flex items-center justify-between border-b border-border/60 pb-2">
             <button

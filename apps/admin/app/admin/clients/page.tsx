@@ -75,12 +75,12 @@ export default async function ClientsPage({
           </p>
         </div>
 
-        <form method="GET" className="flex items-center gap-2">
+        <form method="GET" className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <input
             name="q"
             defaultValue={q ?? ''}
             placeholder="Nom, e-mail, téléphone..."
-            className="px-3 py-2 border border-border rounded-xl bg-background text-xs w-64"
+            className="px-3 py-2 border border-border rounded-xl bg-background text-xs w-full sm:w-64 min-w-0"
           />
           <button type="submit" className="px-3 py-2 bg-shop-orange text-white text-xs font-bold rounded-xl">
             Rechercher
@@ -93,8 +93,8 @@ export default async function ClientsPage({
         </form>
       </div>
 
-      <div className="border border-border rounded-2xl bg-card overflow-hidden">
-        <table className="w-full text-left text-xs">
+      <div className="border border-border rounded-2xl bg-card overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-left text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/50 text-muted-foreground font-semibold">
               <th className="p-4">Client</th>

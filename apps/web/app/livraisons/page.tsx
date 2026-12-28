@@ -109,7 +109,8 @@ export default async function LivraisonsPage({
           </span>
         </p>
 
-        <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[28rem] text-left text-xs">
           <thead>
             <tr className="border-b border-border text-muted-foreground font-semibold">
               <th className="py-2">Période</th>
@@ -148,6 +149,7 @@ export default async function LivraisonsPage({
             )}
           </tbody>
         </table>
+        </div>
       </section>
 
       <CoordonneesLivreurForm

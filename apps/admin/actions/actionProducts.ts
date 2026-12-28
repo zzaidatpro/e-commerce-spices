@@ -29,7 +29,9 @@ function lire(formData: FormData) {
 
   const nom = texte('nom');
   const prix = nombre('prix_unitaire');
-  const stock = nombre('stock') ?? 0;
+  // Saisi en kg ou L, stocké en g ou ml
+  const stockSaisi = texte('stock');
+  const stock = stockSaisi === null ? 0 : Math.round(Number(stockSaisi.replace(',', '.')) * 1000);
 
   return {
     nom,
@@ -55,13 +57,22 @@ export async function saveProductAction(formData: FormData): Promise<Resultat> {
   const id = String(formData.get('id') ?? '').trim();
   if (id && !UUID_RE.test(id)) return { error: 'Produit invalide.' };
 
-  const v = lire(formData);
-  if (!v.nom) return { error: 'Le nom est obligatoire.' };
-  if (!v.slug) return { error: 'Le slug est obligatoire.' };
-  if (v.prix_unitaire === null || !Number.isFinite(v.prix_unitaire) || v.prix_unitaire < 0) {
-    return { error: 'Prix invalide.' };
+  const isAdmin = auth.role === 'admin';
+  const { prix_unitaire, stock, ...reste } = lire(formData);
+  if (!reste.nom) return { error: 'Le nom est obligatoire.' };
+  if (!reste.slug) return { error: 'Le slug est obligatoire.' };
+
+  // Prix et stock : libres pour l'admin et à la création. Ensuite, le manager passe par une
+  // demande approuvée (doublé d'un trigger en base) : ils ne sont donc pas envoyés.
+  const prixStockModifiables = isAdmin || !id;
+  if (prixStockModifiables) {
+    if (prix_unitaire === null || !Number.isFinite(prix_unitaire) || prix_unitaire < 0) {
+      return { error: 'Prix invalide.' };
+    }
+    if (!Number.isInteger(stock) || stock < 0) return { error: 'Stock invalide.' };
   }
-  if (!Number.isInteger(v.stock) || v.stock < 0) return { error: 'Stock invalide.' };
+
+  const v = prixStockModifiables ? { ...reste, prix_unitaire, stock } : reste;
 
   const requete = id
     ? auth.supabase.from('produits').update(v).eq('id', id).select('id').single()

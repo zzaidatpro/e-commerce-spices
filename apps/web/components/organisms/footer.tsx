@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Briefcase } from 'lucide-react';
 import { FAMILIES, homeContent, type RoleSite } from '@repo/lib';
+import { SmartFooter } from '@/components/molecules/SmartFooter';
 
 interface FooterProps {
   role: RoleSite;
@@ -14,6 +15,7 @@ type Section = { title: string; links: Lien[]; isGrid: boolean };
 
 export default function Footer({ role }: FooterProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const footerRef = useRef<HTMLElement>(null);
   const estLivreur = role === 'livreur';
 
   const toggleAccordion = (index: number) => {
@@ -70,7 +72,9 @@ export default function Footer({ role }: FooterProps) {
   );
 
   return (
-    <footer className="w-full border-t border-border bg-background text-foreground py-8 px-4">
+    <>
+    <SmartFooter role={role} footerRef={footerRef} />
+    <footer ref={footerRef} className="w-full border-t border-border bg-background text-foreground py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Bureau */}
         <div
@@ -124,5 +128,6 @@ export default function Footer({ role }: FooterProps) {
         </div>
       </div>
     </footer>
+    </>
   );
 }

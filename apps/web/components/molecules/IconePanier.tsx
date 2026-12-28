@@ -11,12 +11,12 @@ interface IconePanierProps {
   onOuvrir: () => void;
 }
 
-export function IconePanier({ onOuvrir }: IconePanierProps) {
+// Nombre d'articles du panier courant (détail ou gros), 0 tant que le panier n'est pas chargé
+export function useQuantitePanier(): { quantite: number; estGros: boolean } {
   const tarif = useTarif();
   const detail = useCart();
   const gros = useCartGros();
 
-  const estGros = tarif === "gros";
   const quantite =
     tarif === "gros"
       ? gros.isHydrated
@@ -25,6 +25,12 @@ export function IconePanier({ onOuvrir }: IconePanierProps) {
       : tarif === "detail" && detail.isHydrated
         ? detail.totalItems
         : 0;
+
+  return { quantite, estGros: tarif === "gros" };
+}
+
+export function IconePanier({ onOuvrir }: IconePanierProps) {
+  const { quantite, estGros } = useQuantitePanier();
 
   const contenu = (
     <>

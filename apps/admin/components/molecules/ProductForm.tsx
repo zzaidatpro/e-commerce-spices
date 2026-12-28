@@ -11,6 +11,7 @@ type Valeurs = {
   description?: string | null;
   prix_unitaire?: number | string | null;
   stock?: number | null;
+  unite_base?: string | null;
   family?: string | null;
   region?: string | null;
   origin?: string | null;
@@ -35,6 +36,8 @@ function Champ({ label, children }: { label: string; children: React.ReactNode }
 
 export function ProductForm({ valeurs = {}, isAdmin }: { valeurs?: Valeurs; isAdmin: boolean }) {
   const router = useRouter();
+  const unite = valeurs.unite_base === 'ml' ? 'L' : 'kg';
+  const modifiables = isAdmin || !valeurs.id;
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isDeleting, startDelete] = useTransition();
@@ -79,11 +82,24 @@ export function ProductForm({ valeurs = {}, isAdmin }: { valeurs?: Valeurs; isAd
         <Champ label="Slug (URL, vide = généré depuis le nom)">
           <input name="slug" defaultValue={valeurs.slug ?? ''} className={champ} />
         </Champ>
+        {/* Prix et stock : libres pour l'admin et à la création ; ensuite, demande à l'admin pour le manager */}
         <Champ label="Prix unitaire (DA) *">
-          <input name="prix_unitaire" type="number" step="0.01" min={0} required defaultValue={valeurs.prix_unitaire ?? ''} className={champ} />
+          {modifiables ? (
+            <input name="prix_unitaire" type="number" step="0.01" min={0} required defaultValue={valeurs.prix_unitaire ?? ''} className={champ} />
+          ) : (
+            <p className={`${champ} bg-muted text-muted-foreground`}>
+              {Number(valeurs.prix_unitaire ?? 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DA · sur demande
+            </p>
+          )}
         </Champ>
-        <Champ label="Stock">
-          <input name="stock" type="number" min={0} step={1} defaultValue={valeurs.stock ?? 0} className={champ} />
+        <Champ label={`Stock (${unite})`}>
+          {modifiables ? (
+            <input name="stock" type="text" inputMode="decimal" defaultValue={String((valeurs.stock ?? 0) / 1000)} className={champ} />
+          ) : (
+            <p className={`${champ} bg-muted text-muted-foreground`}>
+              {((valeurs.stock ?? 0) / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} {unite} · sur demande
+            </p>
+          )}
         </Champ>
         <Champ label="Famille">
           <input name="family" defaultValue={valeurs.family ?? ''} className={champ} />
