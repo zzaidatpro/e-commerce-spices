@@ -13,6 +13,7 @@
     },
     "typecheck": {},
     "lint": {},
-    "test:unit": {}
+    "test:unit": {},
+    "test:int": { "cache": false }
   }
 }

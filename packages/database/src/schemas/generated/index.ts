@@ -1,6 +1,7 @@
 export * from './adresses_livraison';
 export * from './conditionnements';
 export * from './demandes_code';
+export * from './demandes_modification_gros_documents';
 export * from './favoris';
 export * from './feedbacks';
 export * from './notifications';

@@ -109,6 +109,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"demandes_modification_gros": {
+                  Row: {
+                    "code_expire_at": string | null,"code_hash": string | null,"created_at": string,"echeance_documents": string | null,"id": string,"nouvelles_valeurs": NonNullable<Json>,"profile_id": string,"statut": Database["public"]['Enums']["statut_modification_gros"],"tentatives_code": number,"traitee_par": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_expire_at"?: string | null,"code_hash"?: string | null,"created_at"?: string,"echeance_documents"?: string | null,"id"?: string,"nouvelles_valeurs"?: NonNullable<Json>,"profile_id": string,"statut"?: Database["public"]['Enums']["statut_modification_gros"],"tentatives_code"?: number,"traitee_par"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "code_expire_at"?: string | null,"code_hash"?: string | null,"created_at"?: string,"echeance_documents"?: string | null,"id"?: string,"nouvelles_valeurs"?: NonNullable<Json>,"profile_id"?: string,"statut"?: Database["public"]['Enums']["statut_modification_gros"],"tentatives_code"?: number,"traitee_par"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "demandes_modification_gros_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "demandes_modification_gros_traitee_par_fkey"
+      columns: ["traitee_par"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"demandes_modification_gros_documents": {
+                  Row: {
+                    "chemin_stockage": string,"created_at": string,"demande_id": string,"id": string,"nom_fichier": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chemin_stockage": string,"created_at"?: string,"demande_id": string,"id"?: string,"nom_fichier": string
+                  }
+                  Update: {
+                    "chemin_stockage"?: string,"created_at"?: string,"demande_id"?: string,"id"?: string,"nom_fichier"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "demandes_modification_gros_documents_demande_id_fkey"
+      columns: ["demande_id"]
+isOneToOne: false
+      referencedRelation: "demandes_modification_gros"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"demandes_pro": {
                   Row: {
                     "activite": string,"adresse": string,"anomalies": string | null,"created_at": string,"documents_recus_at": string | null,"echeance_documents": string,"email": string,"id": string,"motif_refus": string | null,"nif": string,"nis": string,"nom_contact": string,"num_rc": string,"profile_id": string | null,"raison_sociale": string,"reference": string,"rib": string,"statut": string,"telephone": string,"traitee_at": string | null,"traitee_par": string | null,"wilaya": string
@@ -539,6 +585,9 @@ isOneToOne: false
 "approuver_demande_pro":
 { Args: { "p_demande": string,"p_profile": string }; Returns: undefined
                            },
+"changer_statut_modification":
+{ Args: { "p_demande": string,"p_nouveau": Database["public"]['Enums']["statut_modification_gros"] }; Returns: undefined
+                           },
 "classement_favoris":
 { Args: { "p_limit"?: number }; Returns: {
               "family": string,"image_url": string,"nb_favoris": number,"nom": string,"produit_id": string,"stock": number
@@ -625,6 +674,9 @@ isOneToOne: false
                            },
 "generer_code_livreur":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"generer_code_modification":
+{ Args: { "p_demande": string }; Returns: string
                            },
 "generer_codes_promo":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -725,8 +777,14 @@ isOneToOne: false
 "repondre_feedback":
 { Args: { "p_id": string,"p_reponse": string }; Returns: undefined
                            },
+"saisir_code_modification":
+{ Args: { "p_code": string,"p_demande": string }; Returns: Json
+                           },
 "soumettre_demande_pro":
 { Args: { "p_donnees": Json }; Returns: string
+                           },
+"soumettre_modification_gros":
+{ Args: { "p_valeurs": Json }; Returns: string
                            },
 "tableau_de_bord":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -744,7 +802,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "statut_commande": "en_attente"|"payée"|"expédiée"|"livrée"|"annulée"|"confirmée"|"remboursée"|"terminée","statut_profil": "pending"|"approved"|"blocked","type_emplacement": "maison"|"magasin"|"depot","type_role": "client"|"admin"|"livreur"|"manager","user_role": "client"|"admin"
+            "statut_commande": "en_attente"|"payée"|"expédiée"|"livrée"|"annulée"|"confirmée"|"remboursée"|"terminée","statut_modification_gros": "envoyee"|"recue"|"documents_demandes"|"documents_envoyes"|"documents_verifies"|"code_envoye"|"code_saisi"|"donnees_confirmees"|"approuvee"|"refusee"|"expiree","statut_profil": "pending"|"approved"|"blocked","type_emplacement": "maison"|"magasin"|"depot","type_role": "client"|"admin"|"livreur"|"manager","user_role": "client"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -864,7 +922,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "statut_commande": ["en_attente", "payée", "expédiée", "livrée", "annulée", "confirmée", "remboursée", "terminée"],"statut_profil": ["pending", "approved", "blocked"],"type_emplacement": ["maison", "magasin", "depot"],"type_role": ["client", "admin", "livreur", "manager"],"user_role": ["client", "admin"]
+            "statut_commande": ["en_attente", "payée", "expédiée", "livrée", "annulée", "confirmée", "remboursée", "terminée"],"statut_modification_gros": ["envoyee", "recue", "documents_demandes", "documents_envoyes", "documents_verifies", "code_envoye", "code_saisi", "donnees_confirmees", "approuvee", "refusee", "expiree"],"statut_profil": ["pending", "approved", "blocked"],"type_emplacement": ["maison", "magasin", "depot"],"type_role": ["client", "admin", "livreur", "manager"],"user_role": ["client", "admin"]
           }
         }
 } as const

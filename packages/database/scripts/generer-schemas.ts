@@ -6,7 +6,13 @@ const TYPES = path.join(RACINE, 'src', 'types', 'db.types.ts');
 const SORTIE = path.join(RACINE, 'src', 'schemas', 'generated');
 
 // Tables jamais exposees par un schema genere
-const EXCLUES = new Set(['identifiants_gros', 'demandes_pro', 'codes_livraison', 'livraisons_historique']);
+const EXCLUES = new Set([
+  'identifiants_gros',
+  'demandes_pro',
+  'codes_livraison',
+  'livraisons_historique',
+  'demandes_modification_gros',
+]);
 
 // Colonnes en text contraintes par CHECK (non visibles dans db.types.ts)
 const VALEURS_CHECK: Record<string, string[]> = {

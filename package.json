@@ -7,7 +7,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test:unit": "turbo run test:unit",
-    "test:int": "pnpm --filter admin exec vitest run tests/integration",
+    "test:int": "turbo run test:int --concurrency=1",
     "test:e2e": "playwright test",
     "test": "pnpm test:unit && pnpm test:int && pnpm test:e2e"
   },
