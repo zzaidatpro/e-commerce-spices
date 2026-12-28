@@ -147,3 +147,38 @@ export async function creerProduitGros(): Promise<{ produitId: string; offreId: 
 
   return { produitId: produit.id, offreId: offre.id };
 }
+
+// Compte gros approuvé avec ses coordonnées d'entreprise, comme après une demande pro
+export async function creerGrossiste(suffixe: string): Promise<Compte> {
+  const admin = clientAdmin();
+  const email = `e2e-gros-${suffixe}@test.local`;
+
+  const { data, error } = await admin.auth.admin.createUser({ email, password: PWD, email_confirm: true });
+  if (error) throw error;
+
+  const { error: errProfil } = await admin.from('profiles').upsert({
+    id: data.user.id,
+    email,
+    nom: 'E2E',
+    prenom: 'Grossiste',
+    role: 'client',
+    type_tarif: 'gros',
+    status: 'approved',
+  });
+  if (errProfil) throw errProfil;
+
+  const { error: errIdent } = await admin.from('identifiants_gros').insert({
+    profile_id: data.user.id,
+    raison_sociale: `Épices E2E ${suffixe}`,
+    adresse: '12 rue des Épices',
+    wilaya: 'Alger',
+    activite: 'Grossiste en épices',
+    num_rc: 'RC-16-0001',
+    nif: '123456789012345',
+    nis: '543210987654321',
+    rib: '00799999000123456789',
+  });
+  if (errIdent) throw errIdent;
+
+  return { id: data.user.id, email };
+}

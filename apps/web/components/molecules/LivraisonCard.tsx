@@ -14,6 +14,9 @@ type Adresse = { adresse_complete: string; type_lieu: string; url_google_maps: s
 type Ligne = { id: string; quantite: number; produits: { nom: string } | { nom: string }[] | null };
 type Contact = { nom: string | null; prenom: string | null; telephone: string | null } | null;
 type Msg = { ok: boolean; texte: string } | null;
+// Signale un succès à la liste : l'étape suivante remplace le composant, voire retire la carte
+export type OnSucces = (orderId: string, texte: string) => void;
+type Props = { orderId: string; onSucces: OnSucces };
 
 export type Livraison = {
   id: string;
@@ -39,7 +42,7 @@ function Message({ msg }: { msg: Msg }) {
   return <p className={`text-xs ${msg.ok ? 'text-green-600' : 'text-destructive'}`}>{msg.texte}</p>;
 }
 
-function CodeForm({ orderId }: { orderId: string }) {
+function CodeForm({ orderId, onSucces }: Props) {
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState<Msg>(null);
   const [isPending, startTransition] = useTransition();
@@ -49,8 +52,10 @@ function CodeForm({ orderId }: { orderId: string }) {
     setMsg(null);
     startTransition(async () => {
       const r = await validerCodeAction(orderId, code);
-      setMsg({ ok: r.ok, texte: r.message });
-      if (r.ok) setCode('');
+      if (r.ok) {
+        setCode('');
+        onSucces(orderId, r.message);
+      } else setMsg({ ok: false, texte: r.message });
     });
   };
 
@@ -75,7 +80,7 @@ function CodeForm({ orderId }: { orderId: string }) {
   );
 }
 
-function AccepterRefuser({ orderId }: { orderId: string }) {
+function AccepterRefuser({ orderId, onSucces }: Props) {
   const [refus, setRefus] = useState(false);
   const [motif, setMotif] = useState('');
   const [msg, setMsg] = useState<Msg>(null);
@@ -85,7 +90,8 @@ function AccepterRefuser({ orderId }: { orderId: string }) {
     setMsg(null);
     startTransition(async () => {
       const r = await action();
-      setMsg({ ok: r.ok, texte: r.message });
+      if (r.ok) onSucces(orderId, r.message);
+      else setMsg({ ok: false, texte: r.message });
     });
   };
 
@@ -133,7 +139,7 @@ function AccepterRefuser({ orderId }: { orderId: string }) {
   );
 }
 
-function DemarrerButton({ orderId }: { orderId: string }) {
+function DemarrerButton({ orderId, onSucces }: Props) {
   const [msg, setMsg] = useState<Msg>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -144,8 +150,10 @@ function DemarrerButton({ orderId }: { orderId: string }) {
         disabled={isPending}
         onClick={() =>
           startTransition(async () => {
+            setMsg(null);
             const r = await demarrerAction(orderId);
-            setMsg({ ok: r.ok, texte: r.message });
+            if (r.ok) onSucces(orderId, r.message);
+            else setMsg({ ok: false, texte: r.message });
           })
         }
         className={`${bouton} bg-shop-orange self-start`}
@@ -157,7 +165,7 @@ function DemarrerButton({ orderId }: { orderId: string }) {
   );
 }
 
-function DeclarerForm({ orderId, total }: { orderId: string; total: number }) {
+function DeclarerForm({ orderId, total, onSucces }: Props & { total: number }) {
   const [montant, setMontant] = useState(String(total));
   const [msg, setMsg] = useState<Msg>(null);
   const [isPending, startTransition] = useTransition();
@@ -167,7 +175,8 @@ function DeclarerForm({ orderId, total }: { orderId: string; total: number }) {
     setMsg(null);
     startTransition(async () => {
       const r = await declarerMontantAction(orderId, Number(montant));
-      setMsg({ ok: r.ok, texte: r.message });
+      if (r.ok) onSucces(orderId, r.message);
+      else setMsg({ ok: false, texte: r.message });
     });
   };
 
@@ -193,7 +202,15 @@ function DeclarerForm({ orderId, total }: { orderId: string; total: number }) {
   );
 }
 
-export function LivraisonCard({ livraison, contact }: { livraison: Livraison; contact: Contact }) {
+export function LivraisonCard({
+  livraison,
+  contact,
+  onSucces,
+}: {
+  livraison: Livraison;
+  contact: Contact;
+  onSucces: OnSucces;
+}) {
   const adresse = Array.isArray(livraison.adresses_livraison)
     ? livraison.adresses_livraison[0]
     : livraison.adresses_livraison;
@@ -269,14 +286,14 @@ export function LivraisonCard({ livraison, contact }: { livraison: Livraison; co
         </div>
       )}
 
-      {avantDepart && !livraison.code_recu_at && <CodeForm orderId={livraison.id} />}
+      {avantDepart && !livraison.code_recu_at && <CodeForm orderId={livraison.id} onSucces={onSucces} />}
       {avantDepart && livraison.code_recu_at && !livraison.acceptee_at && (
-        <AccepterRefuser orderId={livraison.id} />
+        <AccepterRefuser orderId={livraison.id} onSucces={onSucces} />
       )}
-      {avantDepart && livraison.acceptee_at && <DemarrerButton orderId={livraison.id} />}
+      {avantDepart && livraison.acceptee_at && <DemarrerButton orderId={livraison.id} onSucces={onSucces} />}
 
       {(enCours || remis) && livraison.montant_declare == null && (
-        <DeclarerForm orderId={livraison.id} total={total} />
+        <DeclarerForm orderId={livraison.id} total={total} onSucces={onSucces} />
       )}
 
       {livraison.montant_declare != null && !terminee && (

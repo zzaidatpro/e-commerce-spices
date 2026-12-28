@@ -50,7 +50,11 @@ test('refus puis réassignation : le premier livreur perd la livraison', async (
     await carteA.getByRole('button', { name: 'Refuser', exact: true }).click();
     await carteA.getByPlaceholder('Motif du refus').fill('Indisponible ce jour');
     await carteA.getByRole('button', { name: 'Confirmer', exact: true }).click();
-    await expect(carteA.getByText('Livraison refusée.')).toBeVisible();
+    // La confirmation s'affiche hors de la carte, qui quitte les livraisons en cours du livreur A
+    const confirmation = livreurPage.getByTestId('confirmation-livraison');
+    await expect(confirmation).toContainText(ref);
+    await expect(confirmation).toContainText('Livraison refusée.');
+    await expect(carteA).toHaveCount(0, { timeout: 15_000 });
 
     // 3. Manager : désignation du livreur de remplacement, nouveau code
     await managerPage.reload();

@@ -78,6 +78,9 @@ test('parcours gros : demande, documents, approbation, connexion en tant que gro
     const proPage = await proCtx.newPage();
     await loginWebAvec(proPage, email);
 
+    // Connexion sans rechargement : le header doit passer au menu gros
+    await expect(proPage.locator('header a[href="/gros/commandes"]')).toBeVisible({ timeout: 15_000 });
+
     const { data: profil } = await clientAdmin()
       .from('profiles')
       .select('type_tarif, status')

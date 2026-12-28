@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Truck } from 'lucide-react';
 import { createClient } from '@repo/database/server';
 import { CoordonneesLivreurForm } from '@/components/molecules/CoordonneesLivreurForm';
-import { LivraisonCard, type Livraison } from '@/components/molecules/LivraisonCard';
+import type { Livraison } from '@/components/molecules/LivraisonCard';
+import { LivraisonsEnCours } from '@/components/organisms/LivraisonsEnCours';
 
 type Periode = 'jour' | 'semaine' | 'mois';
 type Contact = { nom: string | null; prenom: string | null; telephone: string | null } | null;
@@ -161,17 +162,10 @@ export default async function LivraisonsPage({
         Mes livraisons en cours ({livraisons.length})
       </h1>
 
-      {livraisons.length === 0 && (
-        <p className="text-xs text-muted-foreground">Aucune livraison en cours.</p>
-      )}
-
-      {livraisons.map((l, i) => (
-        <LivraisonCard
-          key={l.id}
-          livraison={l}
-          contact={(contacts[i]?.data?.[0] ?? null) as Contact}
-        />
-      ))}
+      <LivraisonsEnCours
+        livraisons={livraisons}
+        contacts={contacts.map((c) => (c?.data?.[0] ?? null) as Contact)}
+      />
     </div>
   );
 }

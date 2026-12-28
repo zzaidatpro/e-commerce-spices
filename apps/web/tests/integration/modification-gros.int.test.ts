@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { admin, creerUtilisateur, supprimerUtilisateurs, type Utilisateur } from './helpers'
+import { admin, creerIdentifiantsGros, creerUtilisateur, supprimerUtilisateurs, type Utilisateur } from './helpers'
 
 const BON_CODE = '12345678'
 const MAUVAIS_CODE = '00000000'
@@ -30,9 +30,10 @@ async function saisir(code: string) {
 
 beforeAll(async () => {
   gros = await creerUtilisateur('gros')
+  await creerIdentifiantsGros(gros.id)
 
   const { data, error } = await gros.client.rpc('soumettre_modification_gros', {
-    p_valeurs: { nif: '123456789012345' },
+    p_valeurs: { adresse: '7 avenue Nouvelle' },
   })
   if (error) throw error
   demandeId = data

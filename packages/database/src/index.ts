@@ -11,3 +11,5 @@ export * from './types/cart';
 export * from './client/constants'
 export * from './schemas/retour.schema';
 export * from './schemas/promo.schema';
+
+export * from './schemas/modification-gros.schema';

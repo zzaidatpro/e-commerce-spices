@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Package, UserRound, UserCog, Users, ShoppingBag,
-  Warehouse, TrendingUp, Heart, MessageSquare, Settings, Briefcase
+  Warehouse, TrendingUp, Heart, MessageSquare, Settings, Briefcase, FilePen
 } from 'lucide-react';
 import { cn } from '@repo/ui';
 
@@ -23,6 +23,7 @@ const MENU: { label: string; href: string; icon: typeof Package; roles: Role[] }
   { label: 'Feedbacks', href: '/admin/feedback', icon: MessageSquare, roles: ['admin', 'manager'] },
   { label: 'Paramètres', href: '/admin/settings', icon: Settings, roles: ['admin'] },
   { label: 'Demandes pro', href: '/admin/demandes-pro', icon: Briefcase, roles: ['admin'] },
+  { label: 'Modifications gros', href: '/admin/modifications-gros', icon: FilePen, roles: ['admin'] },
 ];
 
 export default function Sidebar({ role }: { role: string }) {

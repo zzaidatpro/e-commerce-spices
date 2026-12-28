@@ -21,7 +21,10 @@ export const admin = createClient(url, service, { auth: { persistSession: false 
 
 export type Utilisateur = { id: string; email: string; client: SupabaseClient }
 
-export async function creerUtilisateur(tarif: 'gros' | 'detail'): Promise<Utilisateur> {
+export async function creerUtilisateur(
+  tarif: 'gros' | 'detail',
+  role: 'client' | 'admin' = 'client',
+): Promise<Utilisateur> {
   const email = `test-${randomUUID()}@test.local`
 
   const { data, error } = await admin.auth.admin.createUser({
@@ -37,7 +40,7 @@ export async function creerUtilisateur(tarif: 'gros' | 'detail'): Promise<Utilis
     email,
     nom: 'Test',
     prenom: 'Intégration',
-    role: 'client',
+    role,
     type_tarif: tarif,
     status: 'approved',
   })
@@ -54,4 +57,21 @@ export async function supprimerUtilisateurs(ids: (string | undefined)[]) {
   for (const id of ids.filter((i): i is string => Boolean(i))) {
     await admin.auth.admin.deleteUser(id)
   }
+}
+
+export const IDENTIFIANTS_TEST = {
+  raison_sociale: 'Épices Test SARL',
+  adresse: '12 rue des Épices',
+  wilaya: 'Alger',
+  activite: 'Grossiste en épices',
+  num_rc: 'RC-16-0001',
+  nif: '123456789012345',
+  nis: '543210987654321',
+  rib: '00799999000123456789',
+}
+
+// Coordonnées approuvées d'un grossiste, comme après une demande pro
+export async function creerIdentifiantsGros(profileId: string) {
+  const { error } = await admin.from('identifiants_gros').insert({ profile_id: profileId, ...IDENTIFIANTS_TEST })
+  if (error) throw error
 }

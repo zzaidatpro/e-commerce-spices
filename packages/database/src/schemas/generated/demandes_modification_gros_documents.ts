@@ -1,3 +1,4 @@
+// Genere par scripts/generer-schemas.ts : ne pas modifier a la main.
 import { z } from 'zod';
 
 export const demandes_modification_gros_documentsRow = z.object({

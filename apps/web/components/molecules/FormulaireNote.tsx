@@ -18,7 +18,8 @@ export function FormulaireNote() {
 
     startTransition(async () => {
       try {
-        await envoyerNoteGros(sujet, message);
+        const r = await envoyerNoteGros(sujet, message);
+        if (!r.ok) return setErreur(r.message);
         setSujet("");
         setMessage("");
         setEnvoye(true);

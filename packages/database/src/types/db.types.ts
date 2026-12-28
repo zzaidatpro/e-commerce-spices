@@ -111,14 +111,14 @@ isOneToOne: false
                   ]
                 },"demandes_modification_gros": {
                   Row: {
-                    "code_expire_at": string | null,"code_hash": string | null,"created_at": string,"echeance_documents": string | null,"id": string,"nouvelles_valeurs": NonNullable<Json>,"profile_id": string,"statut": Database["public"]['Enums']["statut_modification_gros"],"tentatives_code": number,"traitee_par": string | null,"updated_at": string
+                    "code_expire_at": string | null,"code_hash": string | null,"created_at": string,"echeance_documents": string | null,"id": string,"motif_refus": string | null,"nouvelles_valeurs": NonNullable<Json>,"profile_id": string,"statut": Database["public"]['Enums']["statut_modification_gros"],"tentatives_code": number,"traitee_par": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code_expire_at"?: string | null,"code_hash"?: string | null,"created_at"?: string,"echeance_documents"?: string | null,"id"?: string,"nouvelles_valeurs"?: NonNullable<Json>,"profile_id": string,"statut"?: Database["public"]['Enums']["statut_modification_gros"],"tentatives_code"?: number,"traitee_par"?: string | null,"updated_at"?: string
+                    "code_expire_at"?: string | null,"code_hash"?: string | null,"created_at"?: string,"echeance_documents"?: string | null,"id"?: string,"motif_refus"?: string | null,"nouvelles_valeurs"?: NonNullable<Json>,"profile_id": string,"statut"?: Database["public"]['Enums']["statut_modification_gros"],"tentatives_code"?: number,"traitee_par"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "code_expire_at"?: string | null,"code_hash"?: string | null,"created_at"?: string,"echeance_documents"?: string | null,"id"?: string,"nouvelles_valeurs"?: NonNullable<Json>,"profile_id"?: string,"statut"?: Database["public"]['Enums']["statut_modification_gros"],"tentatives_code"?: number,"traitee_par"?: string | null,"updated_at"?: string
+                    "code_expire_at"?: string | null,"code_hash"?: string | null,"created_at"?: string,"echeance_documents"?: string | null,"id"?: string,"motif_refus"?: string | null,"nouvelles_valeurs"?: NonNullable<Json>,"profile_id"?: string,"statut"?: Database["public"]['Enums']["statut_modification_gros"],"tentatives_code"?: number,"traitee_par"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -585,6 +585,9 @@ isOneToOne: false
 "approuver_demande_pro":
 { Args: { "p_demande": string,"p_profile": string }; Returns: undefined
                            },
+"approuver_modification_gros":
+{ Args: { "p_demande": string }; Returns: undefined
+                           },
 "changer_statut_modification":
 { Args: { "p_demande": string,"p_nouveau": Database["public"]['Enums']["statut_modification_gros"] }; Returns: undefined
                            },
@@ -665,6 +668,9 @@ isOneToOne: false
                            },
 "exiger_compte_approuve":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"expirer_demandes_modification_gros":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "expirer_demandes_pro":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -767,6 +773,9 @@ isOneToOne: false
                            },
 "refuser_livraison":
 { Args: { "p_motif": string,"p_order": string }; Returns: undefined
+                           },
+"refuser_modification_gros":
+{ Args: { "p_demande": string,"p_motif": string }; Returns: undefined
                            },
 "reglages_pro":
 { Args: Record<PropertyKey, never>; Returns: Json

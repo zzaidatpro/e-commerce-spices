@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, MessageSquare, ShoppingBag, UserPlus, type LucideIcon } from 'lucide-react';
+import { Bell, FilePen, MessageSquare, ShoppingBag, UserPlus, type LucideIcon } from 'lucide-react';
 import { createUserClient } from '@repo/database/client';
 
 type Notif = {
@@ -18,6 +18,7 @@ type Notif = {
 const ICONES: Record<string, LucideIcon> = {
   commande: ShoppingBag,
   nouveau_client: UserPlus,
+  modification_gros: FilePen,
 };
 
 const icone = (type: string): LucideIcon => ICONES[type] ?? MessageSquare;
