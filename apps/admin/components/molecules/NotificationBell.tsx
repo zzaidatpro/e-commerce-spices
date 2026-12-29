@@ -2,21 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, FilePen, MessageSquare, ShoppingBag, Tags, UserPlus, type LucideIcon } from 'lucide-react';
+import { Bell, Check } from 'lucide-react';
 import {
   lireNotificationsAction,
+  marquerLueAction,
   marquerToutesLuesAction,
   type Notif,
 } from '@/actions/actionNotifications';
-
-const ICONES: Record<string, LucideIcon> = {
-  commande: ShoppingBag,
-  nouveau_client: UserPlus,
-  modification_gros: FilePen,
-  modification_produit: Tags,
-};
-
-const icone = (type: string): LucideIcon => ICONES[type] ?? MessageSquare;
+import { EVENEMENT_NOTIFICATIONS, iconeNotification } from '@/lib-admin/notifications';
 
 const DUREE_TOAST_MS = 8000;
 // Interrogation périodique par server action : le cookie de session reste httpOnly
@@ -27,23 +20,31 @@ export function NotificationBell() {
   const [items, setItems] = useState<Notif[]>([]);
   const [toasts, setToasts] = useState<Notif[]>([]);
   const [ouvert, setOuvert] = useState(false);
-  // Identifiants déjà vus : null tant que le premier chargement n'a pas eu lieu
-  const connus = useRef<Set<string> | null>(null);
+  const [total, setTotal] = useState(0);
+  // Date de la plus récente déjà reçue : null tant que le premier chargement n'a pas eu lieu.
+  // Une plus ancienne qui remonte dans la liste après une lecture ne doit pas créer de toast.
+  const derniere = useRef<number | null>(null);
   const actif = useRef(true);
 
-  const charger = useCallback(async (): Promise<Notif[] | null> => {
-    const liste = await lireNotificationsAction();
-    if (!actif.current) return null;
-    if (liste === null) {
+  const charger = useCallback(async () => {
+    let reponse;
+    try {
+      reponse = await lireNotificationsAction();
+    } catch {
+      return; // Échec passager : nouvel essai à la prochaine interrogation
+    }
+    if (!actif.current) return;
+    if (reponse === null) {
       setConnecte(false);
-      return null;
+      return;
     }
     setConnecte(true);
 
-    // Pas de toast pour l'historique affiché au premier chargement
-    const vus = connus.current;
-    if (vus) {
-      const nouvelles = liste.filter((n) => !vus.has(n.id));
+    const { items: liste } = reponse;
+    const limite = derniere.current;
+    // Pas de toast pour les notifications présentes au premier chargement
+    if (limite !== null) {
+      const nouvelles = liste.filter((n) => Date.parse(n.created_at) > limite);
       if (nouvelles.length > 0) {
         setToasts((prev) => [...nouvelles, ...prev].slice(0, 3));
         nouvelles.forEach((n) =>
@@ -51,9 +52,9 @@ export function NotificationBell() {
         );
       }
     }
-    connus.current = new Set(liste.map((n) => n.id));
+    derniere.current = Math.max(limite ?? 0, ...liste.map((n) => Date.parse(n.created_at)));
     setItems(liste);
-    return liste;
+    setTotal(reponse.total);
   }, []);
 
   useEffect(() => {
@@ -65,27 +66,34 @@ export function NotificationBell() {
     };
     const minuteur = setInterval(siVisible, INTERVALLE_MS);
     document.addEventListener('visibilitychange', siVisible);
+    window.addEventListener(EVENEMENT_NOTIFICATIONS, charger);
 
     return () => {
       actif.current = false;
       clearInterval(minuteur);
       document.removeEventListener('visibilitychange', siVisible);
+      window.removeEventListener(EVENEMENT_NOTIFICATIONS, charger);
     };
   }, [charger]);
 
-  const nonLues = items.filter((i) => !i.lu_at).length;
+  const basculer = () => {
+    if (!ouvert) charger();
+    setOuvert(!ouvert);
+  };
 
-  const basculer = async () => {
-    const nouvelEtat = !ouvert;
-    setOuvert(nouvelEtat);
-    if (!nouvelEtat) return;
+  // Retrait immédiat, puis relecture : la notification revient si l'enregistrement a échoué
+  const marquerLue = async (id: string) => {
+    setItems((prev) => prev.filter((i) => i.id !== id));
+    setTotal((t) => Math.max(0, t - 1));
+    await marquerLueAction(id).catch(() => false);
+    charger();
+  };
 
-    // Liste à jour à l'ouverture, sans attendre la prochaine interrogation
-    const liste = await charger();
-    if ((liste ?? items).some((i) => !i.lu_at)) {
-      await marquerToutesLuesAction();
-      setItems((prev) => prev.map((i) => ({ ...i, lu_at: i.lu_at ?? new Date().toISOString() })));
-    }
+  const toutMarquer = async () => {
+    setItems([]);
+    setTotal(0);
+    await marquerToutesLuesAction().catch(() => false);
+    charger();
   };
 
   if (!connecte) return null;
@@ -101,9 +109,9 @@ export function NotificationBell() {
           className="relative p-2 text-foreground hover:bg-secondary rounded-md transition-colors"
         >
           <Bell className="w-4 h-4" />
-          {nonLues > 0 && (
+          {total > 0 && (
             <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-shop-orange text-white text-[9px] font-bold flex items-center justify-center">
-              {nonLues}
+              {total > 99 ? '99+' : total}
             </span>
           )}
         </button>
@@ -113,13 +121,25 @@ export function NotificationBell() {
             data-testid="notif-list"
             className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 mt-2 sm:w-80 max-h-96 overflow-y-auto bg-background border border-border rounded-xl shadow-2xl z-50"
           >
+            <div className="sticky top-0 flex items-center justify-between gap-2 p-3 bg-background border-b border-border">
+              <span className="text-xs font-bold text-foreground">Non lues ({total})</span>
+              {total > 0 && (
+                <button
+                  type="button"
+                  onClick={toutMarquer}
+                  className="text-[11px] font-semibold text-shop-orange hover:underline"
+                >
+                  Tout marquer comme lu
+                </button>
+              )}
+            </div>
             {items.length === 0 && (
-              <p className="p-4 text-xs text-muted-foreground">Aucune notification.</p>
+              <p className="p-4 text-xs text-muted-foreground">Aucune nouvelle notification.</p>
             )}
             {items.map((n) => {
-              const Icone = icone(n.type);
+              const Icone = iconeNotification(n.type);
               const contenu = (
-                <div className={`p-3 flex items-start gap-2 ${n.lu_at ? '' : 'bg-shop-orange/5'}`}>
+                <div className="p-3 flex items-start gap-2">
                   <Icone className="w-4 h-4 mt-0.5 text-shop-orange shrink-0" />
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <span className="text-xs font-semibold text-foreground">{n.titre}</span>
@@ -132,26 +152,48 @@ export function NotificationBell() {
                   </div>
                 </div>
               );
-              return n.lien ? (
-                <Link
-                  key={n.id}
-                  href={n.lien}
-                  onClick={() => setOuvert(false)}
-                  className="block hover:bg-muted/50 border-b border-border/60"
-                >
-                  {contenu}
-                </Link>
-              ) : (
-                <div key={n.id} className="border-b border-border/60">{contenu}</div>
+              return (
+                <div key={n.id} className="flex items-center border-b border-border/60">
+                  {n.lien ? (
+                    <Link
+                      href={n.lien}
+                      onClick={() => {
+                        setOuvert(false);
+                        marquerLue(n.id);
+                      }}
+                      className="flex-1 min-w-0 hover:bg-muted/50"
+                    >
+                      {contenu}
+                    </Link>
+                  ) : (
+                    <div className="flex-1 min-w-0">{contenu}</div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => marquerLue(n.id)}
+                    aria-label={`Marquer comme lue : ${n.titre}`}
+                    title="Marquer comme lue"
+                    className="p-2 mr-1 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
+                </div>
               );
             })}
+            <Link
+              href="/admin/notifications"
+              onClick={() => setOuvert(false)}
+              className="block p-3 text-center text-xs font-semibold text-shop-orange hover:underline"
+            >
+              Voir l’historique
+            </Link>
           </div>
         )}
       </div>
 
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
         {toasts.map((t) => {
-          const Icone = icone(t.type);
+          const Icone = iconeNotification(t.type);
           return (
             <div
               key={t.id}

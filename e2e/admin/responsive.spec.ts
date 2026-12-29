@@ -5,6 +5,7 @@ import { LARGEURS, attendreSansDebordement } from '../responsive-helpers';
 const PAGES_COMMUNES = [
   '/admin', '/admin/products', '/admin/products/new', '/admin/clients', '/admin/orders', '/admin/stock',
   '/admin/modifications-produits', '/admin/best-sellers', '/admin/favoris', '/admin/feedback', '/admin/livreurs',
+  '/admin/notifications',
 ];
 const PAGES_ADMIN = ['/admin/users', '/admin/managers', '/admin/demandes-pro', '/admin/modifications-gros'];
 
