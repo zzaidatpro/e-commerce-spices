@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server';
 import { guardRequest } from '@repo/auth';
-import { AUTH_COOKIE_NAME } from '@repo/database';
+import { authCookieOptions } from '@repo/database';
 
 export function middleware(request: NextRequest) {
   return guardRequest(request, {
@@ -16,7 +16,7 @@ export function middleware(request: NextRequest) {
     ],
     loginPath: '/',
     forbiddenPath: '/unauthorized',
-    cookieName: AUTH_COOKIE_NAME,
+    cookieOptions: authCookieOptions(),
   });
 }
 

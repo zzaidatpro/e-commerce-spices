@@ -1,19 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, FilePen, MessageSquare, ShoppingBag, UserPlus, type LucideIcon } from 'lucide-react';
-import { createUserClient } from '@repo/database/client';
-
-type Notif = {
-  id: string;
-  type: string;
-  titre: string;
-  corps: string | null;
-  lien: string | null;
-  created_at: string;
-  lu_at: string | null;
-};
+import {
+  lireNotificationsAction,
+  marquerToutesLuesAction,
+  type Notif,
+} from '@/actions/actionNotifications';
 
 const ICONES: Record<string, LucideIcon> = {
   commande: ShoppingBag,
@@ -24,66 +18,71 @@ const ICONES: Record<string, LucideIcon> = {
 const icone = (type: string): LucideIcon => ICONES[type] ?? MessageSquare;
 
 const DUREE_TOAST_MS = 8000;
+// Interrogation périodique par server action : le cookie de session reste httpOnly
+const INTERVALLE_MS = 30_000;
 
 export function NotificationBell() {
-  const [supabase] = useState(() => createUserClient());
   const [connecte, setConnecte] = useState(false);
   const [items, setItems] = useState<Notif[]>([]);
   const [toasts, setToasts] = useState<Notif[]>([]);
   const [ouvert, setOuvert] = useState(false);
-  const canalRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  // Identifiants déjà vus : null tant que le premier chargement n'a pas eu lieu
+  const connus = useRef<Set<string> | null>(null);
+  const actif = useRef(true);
+
+  const charger = useCallback(async (): Promise<Notif[] | null> => {
+    const liste = await lireNotificationsAction();
+    if (!actif.current) return null;
+    if (liste === null) {
+      setConnecte(false);
+      return null;
+    }
+    setConnecte(true);
+
+    // Pas de toast pour l'historique affiché au premier chargement
+    const vus = connus.current;
+    if (vus) {
+      const nouvelles = liste.filter((n) => !vus.has(n.id));
+      if (nouvelles.length > 0) {
+        setToasts((prev) => [...nouvelles, ...prev].slice(0, 3));
+        nouvelles.forEach((n) =>
+          setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== n.id)), DUREE_TOAST_MS),
+        );
+      }
+    }
+    connus.current = new Set(liste.map((n) => n.id));
+    setItems(liste);
+    return liste;
+  }, []);
 
   useEffect(() => {
-    let actif = true;
+    actif.current = true;
+    charger();
 
-    (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !actif) return;
-      setConnecte(true);
-
-      const { data } = await supabase
-        .from('notifications')
-        .select('id, type, titre, corps, lien, created_at, lu_at')
-        .eq('destinataire_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(20);
-      if (actif) setItems((data ?? []) as Notif[]);
-
-      canalRef.current = supabase
-        .channel(`notifications-${user.id}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'notifications',
-            filter: `destinataire_id=eq.${user.id}`,
-          },
-          (payload) => {
-            const n = payload.new as Notif;
-            setItems((prev) => [n, ...prev].slice(0, 20));
-            setToasts((prev) => [n, ...prev].slice(0, 3));
-            setTimeout(() => {
-              setToasts((prev) => prev.filter((t) => t.id !== n.id));
-            }, DUREE_TOAST_MS);
-          }
-        )
-        .subscribe();
-    })();
+    const siVisible = () => {
+      if (document.visibilityState === 'visible') charger();
+    };
+    const minuteur = setInterval(siVisible, INTERVALLE_MS);
+    document.addEventListener('visibilitychange', siVisible);
 
     return () => {
-      actif = false;
-      if (canalRef.current) supabase.removeChannel(canalRef.current);
+      actif.current = false;
+      clearInterval(minuteur);
+      document.removeEventListener('visibilitychange', siVisible);
     };
-  }, [supabase]);
+  }, [charger]);
 
   const nonLues = items.filter((i) => !i.lu_at).length;
 
   const basculer = async () => {
     const nouvelEtat = !ouvert;
     setOuvert(nouvelEtat);
-    if (nouvelEtat && nonLues > 0) {
-      await supabase.rpc('marquer_toutes_notifications_lues');
+    if (!nouvelEtat) return;
+
+    // Liste à jour à l'ouverture, sans attendre la prochaine interrogation
+    const liste = await charger();
+    if ((liste ?? items).some((i) => !i.lu_at)) {
+      await marquerToutesLuesAction();
       setItems((prev) => prev.map((i) => ({ ...i, lu_at: i.lu_at ?? new Date().toISOString() })));
     }
   };

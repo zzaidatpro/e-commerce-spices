@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib-web/useCart";
 import { createOrderAction } from "@/actions/createOrder";
-import { createUserClient } from "@repo/database/client";
+import { lireDerniereAdresseAction } from "@/actions/actionAdresseCheckout";
 import {
   ArrowLeft,
   CheckCircle,
@@ -24,7 +24,6 @@ export default function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const [supabase] = useState(() => createUserClient());
   const [loadingAddress, setLoadingAddress] = useState(true);
 
   // Formulaire adresse
@@ -34,29 +33,11 @@ export default function CheckoutPage() {
 
   const [isEditingAddress, setIsEditingAddress] = useState(false);
 
-  type AdresseLigne = {
-    adresse_complete: string;
-    type_lieu: "maison" | "magasin" | "depot";
-    url_google_maps: string | null;
-  };
-
   useEffect(() => {
     const fetchUserAddress = async () => {
       try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
-
-        const { data: addressData } = await supabase
-          .from("adresses_livraison")
-          .select("adresse_complete, type_lieu, url_google_maps")
-          .eq("profile_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        const adresse = addressData as AdresseLigne | null;
+        // Lecture côté serveur : la session (cookie httpOnly) n'est pas lisible ici
+        const adresse = await lireDerniereAdresseAction();
 
         if (adresse) {
           setAdresseComplete(adresse.adresse_complete || "");
@@ -74,7 +55,7 @@ export default function CheckoutPage() {
     };
 
     fetchUserAddress();
-  }, [supabase]);
+  }, []);
 
   const shippingCost = totalPrice >= 5000 || totalPrice === 0 ? 0 : 400;
   const finalTotal = totalPrice + shippingCost;

@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { LogIn, LogOut, User, LayoutDashboard, Eye, EyeOff, UserPlus, ArrowLeft } from 'lucide-react';
 import { cn } from '@repo/ui';
 import ThemeToggle from '../atoms/ThemeToggle';
-import { createUserClient } from '@repo/database/client';
 import { useRouter } from 'next/navigation';
 import { logoutAction } from '@/actions/actionLogOut';
+import { connexionEnLigneAction, inscriptionEnLigneAction } from '@/actions/actionAuthEnLigne';
+import { useSession } from '@/lib-web/role-context';
 import { useTransition } from 'react';
 
 interface AdminBarProps {
@@ -15,8 +16,9 @@ interface AdminBarProps {
 }
 
 export const AdminBar = ({ className }: AdminBarProps) => {
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  // Session lue par le layout serveur : le cookie httpOnly n'est pas lisible ici
+  const { email: emailConnecte } = useSession();
+  const user = emailConnecte ? { email: emailConnecte } : null;
   
   const [activeForm, setActiveForm] = useState<'login' | 'register' | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +38,6 @@ export const AdminBar = ({ className }: AdminBarProps) => {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const [supabase] = useState(() => createUserClient());
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -48,49 +49,20 @@ export const AdminBar = ({ className }: AdminBarProps) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    let mounted = true;
-
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (mounted) {
-        setUser(user);
-        setLoading(false);
-      }
-    };
-
-    getUser();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) {
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, [supabase]);
-
   const handleInlineLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoginSubmitting(true);
     setLoginError('');
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: loginEmail,
-      password: loginPassword,
-    });
+    let resultat;
+    try {
+      resultat = await connexionEnLigneAction(loginEmail, loginPassword);
+    } catch {
+      resultat = { ok: false as const, message: 'Impossible de joindre le serveur. Vérifiez votre connexion.' };
+    }
 
-    if (error) {
-       const messages: Record<string, string> = {
-      'Invalid login credentials': 'Email ou mot de passe incorrect.',
-      'Email not confirmed': "Votre adresse e-mail n'est pas encore confirmée.",
-      'Failed to fetch': "Impossible de joindre le serveur. Vérifiez votre connexion et la configuration.",
-        };
-        setLoginError(messages[error.message] ?? `Connexion impossible : ${error.message}`);
+    if (!resultat.ok) {
+        setLoginError(resultat.message);
         setIsLoginSubmitting(false);
       }else {
       setActiveForm(null);
@@ -107,26 +79,28 @@ export const AdminBar = ({ className }: AdminBarProps) => {
     setRegError('');
     setRegSuccessMsg('');
 
-    if (regPassword !== regConfirmPassword) {
-      setRegError('Les mots de passe ne correspondent pas.');
-      setIsRegSubmitting(false);
-      return;
+    let resultat;
+    try {
+      resultat = await inscriptionEnLigneAction(regEmail, regPassword, regConfirmPassword);
+    } catch {
+      resultat = { ok: false as const, message: 'Impossible de joindre le serveur. Vérifiez votre connexion.' };
     }
 
-    const { error } = await supabase.auth.signUp({
-      email: regEmail,
-      password: regPassword,
-    });
-
-    if (error) {
-      setRegError(error.message || "Erreur lors de l'inscription.");
+    if (!resultat.ok) {
+      setRegError(resultat.message);
       setIsRegSubmitting(false);
     } else {
-      setRegSuccessMsg("Compte créé avec succès !");
+      setRegSuccessMsg(resultat.message ?? 'Compte créé avec succès !');
       setIsRegSubmitting(false);
       setTimeout(() => {
-        setActiveForm('login');
         setRegSuccessMsg('');
+        // Session ouverte par le serveur : on relit le layout ; sinon, retour au formulaire de connexion
+        if (resultat.connecte) {
+          setActiveForm(null);
+          router.refresh();
+        } else {
+          setActiveForm('login');
+        }
       }, 1500);
     }
   };
@@ -141,8 +115,6 @@ export const AdminBar = ({ className }: AdminBarProps) => {
   return (
     <div className="relative" ref={dropdownRef}>
       <div className={cn("flex items-center justify-end gap-1.5", className)}>
-        {!loading && (
-          <>
            {user ? (
             <div className="flex items-center gap-1.5">
               <div
@@ -196,9 +168,7 @@ export const AdminBar = ({ className }: AdminBarProps) => {
                 </button>
               </div>
             )}
-          </>
-        )}
-        
+
         <ThemeToggle />
       </div>
 

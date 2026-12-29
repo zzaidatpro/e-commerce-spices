@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { createUserClient } from '@repo/database/client';
+import { demanderReinitialisationAction } from '@/actions/actionMotDePasse';
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('');
@@ -10,22 +10,16 @@ export default function ResetPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialisation du client Supabase
-  const [supabase] = useState(() => createUserClient());
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
 
     try {
-      // Appel direct à Supabase pour l'envoi de l'e-mail de réinitialisation
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/update-password`,
-      });
-
-      if (error) {
-        throw new Error(error.message);
+      // Côté serveur : le code-verifier PKCE est écrit dans un cookie httpOnly
+      const resultat = await demanderReinitialisationAction(email);
+      if (!resultat.ok) {
+        throw new Error(resultat.message);
       }
 
       setIsSubmitted(true);

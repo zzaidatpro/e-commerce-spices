@@ -1,4 +1,3 @@
-// apps/web/app/signature/page.tsx
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,10 +14,9 @@ import {
   HeartPulse
 } from 'lucide-react';
 import AddToCartButton from '@/components/atoms/AddToCartButton';
-import { createUserClient } from '@repo/database/client';
+import { createClient } from '@repo/database/server';
 import { LAURIER_SIGNATURE_DATA } from '@repo/lib'; 
 
-// Mapping des icônes pour les bienfaits
 const ICON_MAP: Record<string, any> = {
   HeartPulse,
   Sparkles,
@@ -26,7 +24,7 @@ const ICON_MAP: Record<string, any> = {
 };
 
 export default async function SignaturePage() {
-  const supabase = await createUserClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   const bulkActionHref = user ? '/dashboard' : '/';

@@ -4,6 +4,41 @@
 - **Objectif :** le cookie de session Supabase (`sb-admin-auth`, `sb-web-auth`) ne doit plus être lisible en JavaScript, pour qu'une faille XSS ne puisse plus voler le jeton de renouvellement.
 - **Ordre :** l'admin d'abord (un seul composant à migrer), le site web ensuite (10 fichiers).
 
+## État d'avancement (29/12/2026)
+
+| Étape | Statut | Notes |
+|-------|--------|-------|
+| 0 : options centralisées | ✅ Fait | `authCookieOptions()` + `sessionCookieOptions()` dans `setAll` (client serveur et middleware) |
+| A : admin | ✅ Fait | Cloche par server actions ; `AUTH_COOKIE_HTTP_ONLY=true` ; e2e `e2e/admin/session-httponly.spec.ts` |
+| B : site web | ✅ Fait | Voir les écarts ci-dessous ; e2e `e2e/web/session-httponly.spec.ts` |
+| C : nettoyage | ✅ Fait | Client navigateur supprimé ; httpOnly en dur ; garde-fou par test unitaire au lieu de la règle ESLint (voir ci-dessous) |
+
+**Écarts par rapport au plan, phase B :**
+- **B1 :** `getRoleSite()` est conservée (elle sert à 4 endroits). La nouvelle `getSessionSite()` la complète avec le tarif, lu par le même RPC `mon_type_tarif`. `useTarif()` ne renvoie plus `null` au chargement.
+- **B2 :** les actions sont dans `actions/actionAuthEnLigne.ts`. Après une inscription avec session ouverte, la barre fait directement `router.refresh()`.
+- **B4 :** le formulaire d'`update-password` reste affiché après une erreur de saisie, alors qu'il disparaissait avant. Le minimum passe à 8 caractères.
+- **B6 :** l'option retenue est la server action `lireDerniereAdresseAction()`, parce que la page dépend du panier stocké dans le navigateur.
+
+**Écarts par rapport au plan, phase C :**
+- **Garde-fou :** la règle ESLint `no-restricted-imports` n'a pas été ajoutée. La config ESLint partagée (`packages/config-eslint`) ne déclare aucun motif de fichiers, donc ESLint n'analyse que `.js`, `.mjs` et `.cjs` : la règle ne se serait jamais appliquée aux fichiers `.ts` et `.tsx`. Deux protections la remplacent :
+  1. la suppression de l'export `./client` de `@repo/database`, qui fait échouer typecheck et build ;
+  2. le test `packages/database/src/client/aucun-client-navigateur.test.ts`, lancé par `pnpm test:unit` en CI, qui échoue si un fichier de `apps/` ou `packages/` contient `createBrowserClient` ou importe `@repo/database/client`.
+- **Interrupteur supprimé :** `AUTH_COOKIE_HTTP_ONLY` a été retiré des fichiers `.env.local` et de `playwright.config.ts`. Le retour arrière décrit au §8 ne s'applique donc plus : il faut revenir au commit précédent.
+
+**Validation :**
+- typecheck : OK ;
+- tests unitaires : 22/22 ;
+- tests d'intégration : 81/81 ;
+- e2e web : 19 réussis, 1 ignoré ;
+- e2e admin : 16/17. L'échec, dans `produits.spec.ts`, ne vient pas de la migration : le test attend un champ prix modifiable par le manager, que le commit `074b9f0` a remplacé.
+
+- **Après la phase C :** e2e complet sur 37 tests, 34 réussis, 1 ignoré, 2 échecs non liés : `produits.spec.ts`, qui n'est plus à jour, et `responsive.spec.ts`, instable (passe 3 fois sur 3 relancé seul).
+
+**Reste à faire hors code :**
+- redémarrer Supabase en local (`supabase stop` puis `supabase start`) pour prendre en compte les nouvelles redirections autorisées ;
+- ajouter les URL de callback de production dans le tableau de bord Supabase ;
+- définir `AUTH_COOKIE_HTTP_ONLY=true` et `NEXT_PUBLIC_WEB_URL` dans les variables d'environnement de production.
+
 ## Sommaire
 
 1. [Principe et contraintes](#1-principe-et-contraintes)
@@ -61,8 +96,8 @@ export function authCookieOptions(): CookieOptionsWithName {
     name: AUTH_COOKIE_NAME,
     path: '/',
     sameSite: 'lax',
-    // Cookie de session : supprimé à la fermeture du navigateur
-    maxAge: undefined,
+    // Pas de maxAge : @supabase/ssr 0.5.2 l'écrase toujours par 400 jours.
+    // La durée « session » est obtenue dans setAll avec sessionCookieOptions().
     // Interrupteur par application (apps/*/.env.local), activé phase par phase
     httpOnly: process.env.AUTH_COOKIE_HTTP_ONLY === 'true',
     secure: process.env.NODE_ENV === 'production',
@@ -76,6 +111,8 @@ Exporter cette fonction depuis `packages/database/src/index.ts` :
 export { authCookieOptions } from './client/cookie-options';
 ```
 
+> **Point découvert pendant la mise en œuvre :** `@supabase/ssr` 0.5.2 recopie `cookieOptions`, ce qui transmet bien `httpOnly`, mais impose ensuite `maxAge` à 400 jours. Pour obtenir un cookie de session, il faut donc retirer `maxAge` dans chaque `setAll`, avec le helper existant `sessionCookieOptions(options, value)` de `packages/database/src/session-cookie.ts`.
+
 ### 2.2 L'utiliser dans `server.ts`
 
 ```ts
@@ -84,7 +121,16 @@ import { authCookieOptions } from './cookie-options';
 // ...
     {
       cookieOptions: authCookieOptions(),
-      cookies: { /* inchangé */ },
+      cookies: {
+        getAll() { return cookieStore.getAll(); },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, sessionCookieOptions(options, value)),
+            );
+          } catch {}
+        },
+      },
     },
 ```
 
@@ -103,7 +149,10 @@ export interface GuardOptions {
 // dans guardRequest :
   const supabase = createServerClient(url, anonKey, {
     cookieOptions: opts.cookieOptions,
-    cookies: { /* inchangé */ },
+    cookies: {
+      // ... getAll inchangé ; dans setAll :
+      //   response.cookies.set(name, value, sessionCookieOptions(options, value))
+    },
   });
 ```
 

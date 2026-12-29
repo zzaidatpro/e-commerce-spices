@@ -1,25 +1,24 @@
 'use client';
 
 import { useEffect } from 'react';
-import { createUserClient } from '@repo/database/client';
+import { sessionActiveAction } from '@/actions/actionSession';
 
+// Au retour sur l'onglet, renvoie à l'accueil si la session a expiré ou a été fermée ailleurs.
+// La session est vérifiée par le serveur (cookie httpOnly).
 export function SessionWatcher() {
   useEffect(() => {
-    const supabase = createUserClient();
-
-    const allerALaConnexion = () => {
-      window.location.replace('/');
-    };
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') allerALaConnexion();
-    });
+    let enCours = false;
 
     const verifier = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) allerALaConnexion();
+      if (enCours) return;
+      enCours = true;
+      try {
+        if (!(await sessionActiveAction())) window.location.replace('/');
+      } catch {
+        // Réseau indisponible : on réessaiera au prochain retour sur l'onglet
+      } finally {
+        enCours = false;
+      }
     };
 
     const surVisibilite = () => {
@@ -30,7 +29,6 @@ export function SessionWatcher() {
     document.addEventListener('visibilitychange', surVisibilite);
 
     return () => {
-      subscription.unsubscribe();
       window.removeEventListener('focus', verifier);
       document.removeEventListener('visibilitychange', surVisibilite);
     };

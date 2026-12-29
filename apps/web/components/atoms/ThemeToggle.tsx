@@ -8,7 +8,7 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
-  // Évite les erreurs de mismatch d'hydratation côté serveur/client
+  // Evite les erreurs de mismatch d'hydratation cote serveur/client
   React.useEffect(() => {
     setMounted(true);
   }, []);

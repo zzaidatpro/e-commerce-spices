@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { createServerClient, type CookieOptions, type CookieOptionsWithName } from '@supabase/ssr';
+import { sessionCookieOptions } from '@repo/database';
 
 export type UserRole = 'admin' | 'manager' | 'client' | 'livreur';
 const ROLES: readonly UserRole[] = ['admin', 'manager', 'client', 'livreur'];
@@ -19,7 +20,8 @@ export interface GuardOptions {
   routeRules?: readonly RouteRule[];
   loginPath: string;
   forbiddenPath: string;
-  cookieName: string;
+  // Même source que le client serveur : authCookieOptions() de @repo/database
+  cookieOptions: CookieOptionsWithName;
 }
 
 function matchesPrefix(path: string, prefix: string) {
@@ -38,7 +40,7 @@ export async function guardRequest(request: NextRequest, opts: GuardOptions) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
-      cookieOptions: { name: opts.cookieName },
+      cookieOptions: opts.cookieOptions,
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -46,8 +48,9 @@ export async function guardRequest(request: NextRequest, opts: GuardOptions) {
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
+          // sessionCookieOptions retire le maxAge de 400 jours imposé par @supabase/ssr
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
+            response.cookies.set(name, value, sessionCookieOptions(options, value)),
           );
         },
       },

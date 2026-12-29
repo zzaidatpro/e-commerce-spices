@@ -11,9 +11,9 @@ Le contrôle d'accès est solide : le RBAC est vérifié à plusieurs niveaux et
 | # | Gravité | Constat | Statut |
 |---|---------|---------|--------|
 | 1 | 🔴 Critique | `valider_et_payer_commande` : n'importe qui (même `anon`) peut passer une commande en `payée` | ✅ Corrigé, appliqué en production |
-| 2 | 🟠 Élevé | Cookies de session lisibles en JavaScript (pas httpOnly), aucun en-tête de sécurité (CSP…) | ⏳ À faire, voir le §4 |
+| 2 | 🟠 Élevé | Cookies de session lisibles en JavaScript (pas httpOnly), aucun en-tête de sécurité (CSP…) | ✅ httpOnly terminé, phases 0 à C (voir [passage_vers_httpOnly.md](passage_vers_httpOnly.md)) ; ⏳ CSP à faire |
 | 3 | 🟡 Moyen | Redirection ouverte via le paramètre `next` des routes de callback | ✅ Corrigé |
-| 4 | 🟡 Moyen | Durée de vie des cookies : coquille `MaxAge` (cookies de 400 jours) | ✅ Corrigé pour le client navigateur ; ⏳ reste le middleware |
+| 4 | 🟡 Moyen | Durée de vie des cookies : 400 jours. `@supabase/ssr` 0.5.2 impose ce `maxAge`, que `cookieOptions` ne permet pas de changer | ✅ Corrigé côté serveur et middleware avec `sessionCookieOptions` dans `setAll` (migration httpOnly, étape 0) |
 | 5 | 🟡 Moyen | Nom de cookie incorrect dans le parcours de réinitialisation du mot de passe, qui était cassé côté admin | ✅ Corrigé |
 | 6 | ⚪ Faible | Codes à 8 chiffres générés avec `random()`, qui n'est pas cryptographiquement sûr | ⏳ À faire |
 | 7 | ⚪ Faible | Logs verbeux dans `guard.ts`, `update_order_total` sans `search_path`, `@supabase/ssr` 0.5.2 ancien | ⏳ À faire |
@@ -53,7 +53,7 @@ Ce filtre a été testé contre `https://evil.com`, `//evil.com`, `/\evil.com`, 
 
 ### 2.3 Cookies et parcours de réinitialisation du mot de passe
 
-- **Coquille :** dans `packages/database/src/client/client.ts`, `MaxAge` est devenu `maxAge`. Les cookies du client navigateur durent maintenant le temps de la session du navigateur, au lieu de 400 jours.
+- **Coquille :** dans `packages/database/src/client/client.ts`, `MaxAge` est devenu `maxAge`. Cette correction n'a **aucun effet** : `@supabase/ssr` 0.5.2 impose 400 jours quoi qu'on passe dans `cookieOptions`. La vraie correction est faite pendant la migration httpOnly (étape 0).
 - **Client partagé :** les routes de callback, `actionRequestPasswordReset` et la page admin `products` utilisent maintenant le client `@repo/database/server`, avec le bon nom de cookie (`sb-admin-auth` ou `sb-web-auth`).
 - **Route web `confirm` :** elle écrit maintenant la session dans la réponse. Avant, elle ne l'écrivait jamais.
 - **Réinitialisation admin :** elle était cassée à trois endroits, tous corrigés :
@@ -68,7 +68,8 @@ Ce filtre a été testé contre `https://evil.com`, `//evil.com`, `/\evil.com`, 
 
 | Priorité | Action |
 |----------|--------|
-| Haute | Cookies httpOnly : voir le plan au §4 |
+| ~~Haute~~ | ~~Cookies httpOnly~~ : terminé (voir [passage_vers_httpOnly.md](passage_vers_httpOnly.md)) |
+| Moyenne | ESLint n'analyse aucun fichier `.ts` ou `.tsx` des applications : la config partagée (`packages/config-eslint`) ne déclare ni motif de fichiers ni parseur TypeScript. Le `pnpm lint` de la CI ne vérifie donc presque rien. L'activer fera apparaître un nombre d'erreurs inconnu, à traiter comme un chantier à part |
 | Haute | Ajouter une CSP et les en-têtes de sécurité (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`) dans les deux `next.config.ts` |
 | Moyenne | `packages/auth/src/guard.ts` : ajouter `maxAge: undefined` dans `cookieOptions`, car le middleware écrit encore des cookies de 400 jours quand il renouvelle la session |
 | Moyenne | Ajouter l'URL de production du callback admin dans le tableau de bord Supabase (Authentication → URL Configuration) |

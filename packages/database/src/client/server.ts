@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { AUTH_COOKIE_NAME } from './constants';
+import { authCookieOptions } from './cookie-options';
+import { sessionCookieOptions } from '../session-cookie';
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -10,15 +11,16 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 
     {
-      cookieOptions: { name: AUTH_COOKIE_NAME, maxAge : undefined },
+      cookieOptions: authCookieOptions(),
       cookies: {
         getAll() {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           try {
+            // sessionCookieOptions retire le maxAge de 400 jours imposé par @supabase/ssr
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, { ...options, path: '/' }),
+              cookieStore.set(name, value, sessionCookieOptions(options, value)),
             );
           } catch {
             // Ignoré dans un Server Component en lecture seule

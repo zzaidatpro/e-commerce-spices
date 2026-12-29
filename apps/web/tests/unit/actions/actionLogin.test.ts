@@ -1,52 +1,43 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Simulation de Supabase Auth pour la connexion
+// Connexion côté serveur (session httpOnly) : on simule le client serveur partagé
 const mockSignInWithPassword = vi.fn();
 
-vi.mock('@repo/database/client', () => ({
-  createUserClient: () => ({
-    auth: {
-      signInWithPassword: mockSignInWithPassword,
-    },
+vi.mock('@repo/database/server', () => ({
+  createClient: async () => ({
+    auth: { signInWithPassword: mockSignInWithPassword },
   }),
 }));
 
-describe('Action: Login', () => {
-  it('devrait connecter l\'utilisateur avec des identifiants valides', async () => {
-    mockSignInWithPassword.mockResolvedValueOnce({ 
-      data: { session: { access_token: 'token-abc' }, user: { id: '123' } }, 
-      error: null 
-    });
+import { connexionEnLigneAction } from '@/actions/actionAuthEnLigne';
 
-    const handleLogin = async (email: string, pass: string) => {
-      const { createUserClient } = await import('@repo/database/client');
-      const supabase = createUserClient();
-      return await supabase.auth.signInWithPassword({ email, password: pass });
-    };
+describe('Action: connexionEnLigneAction', () => {
+  beforeEach(() => mockSignInWithPassword.mockReset());
 
-    const { data, error } = await handleLogin('test@example.com', 'Password123!');
+  it('connecte l’utilisateur avec des identifiants valides', async () => {
+    mockSignInWithPassword.mockResolvedValueOnce({ data: { user: { id: '123' } }, error: null });
 
-    expect(error).toBeNull();
-    expect(data.session?.access_token).toBe('token-abc');
+    const r = await connexionEnLigneAction('  test@example.com ', 'Password123!');
+
+    expect(r).toEqual({ ok: true, connecte: true });
     expect(mockSignInWithPassword).toHaveBeenCalledWith({ email: 'test@example.com', password: 'Password123!' });
   });
 
-  it('devrait échouer en cas d\'identifiants incorrects', async () => {
-    mockSignInWithPassword.mockResolvedValueOnce({ 
-      data: { session: null, user: null }, 
-      error: { message: 'Invalid login credentials' } 
+  it('traduit l’erreur d’identifiants incorrects', async () => {
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null },
+      error: { message: 'Invalid login credentials' },
     });
 
-    const handleLogin = async (email: string, pass: string) => {
-      const { createUserClient } = await import('@repo/database/client');
-      const supabase = createUserClient();
-      return await supabase.auth.signInWithPassword({ email, password: pass });
-    };
+    const r = await connexionEnLigneAction('test@example.com', 'WrongPassword');
 
-    const { data, error } = await handleLogin('test@example.com', 'WrongPassword');
+    expect(r).toEqual({ ok: false, message: 'Email ou mot de passe incorrect.' });
+  });
 
-    expect(error).not.toBeNull();
-    expect(error?.message).toBe('Invalid login credentials');
-    expect(data.session).toBeNull();
+  it('refuse les champs vides sans appeler Supabase', async () => {
+    const r = await connexionEnLigneAction(' ', '');
+
+    expect(r.ok).toBe(false);
+    expect(mockSignInWithPassword).not.toHaveBeenCalled();
   });
 });

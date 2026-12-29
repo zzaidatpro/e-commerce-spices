@@ -2,12 +2,11 @@ import React from 'react';
 import Image from 'next/image';
 import { ChefHat, Clock, Flame, Utensils, Sparkles } from 'lucide-react';
 import { ProductCard } from '@/components/molecules/product-card';
-import { createUserClient } from '@repo/database/client';
+import { createClient } from '@repo/database/server';
 
 export default async function RecettesPage() {
-  const supabase = await createUserClient();
+  const supabase = await createClient();
 
-  // Récupération des 5 épices les plus chères depuis la base de données
   const { data: expensiveSpices } = await supabase
     .from('produits')
     .select('*')

@@ -5,7 +5,7 @@ import Footer from "../components/organisms/footer";
 import Header from "../components/organisms/header";
 import "../app/globals.css";
 import { ThemeProvider } from "@/components/templates/theme-provider";
-import { getRoleSite } from "@/lib-web/session-role";
+import { getSessionSite } from "@/lib-web/session-role";
 import { RoleProvider } from "@/lib-web/role-context";
 
 const poppins = Poppins({
@@ -24,7 +24,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { role } = await getRoleSite();
+  const session = await getSessionSite();
+  const { role } = session;
 
   return (
     <html lang="fr" className={cn("font-sans", poppins.variable)} suppressHydrationWarning>
@@ -35,7 +36,7 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <RoleProvider role={role}>
+          <RoleProvider session={session}>
             <Header role={role} />
             {children}
             <Footer role={role} />

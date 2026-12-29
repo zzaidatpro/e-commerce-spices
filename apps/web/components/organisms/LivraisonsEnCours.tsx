@@ -7,8 +7,6 @@ import { LivraisonCard, type Livraison, type OnSucces } from '@/components/molec
 type Contact = { nom: string | null; prenom: string | null; telephone: string | null } | null;
 type Confirmation = { ref: string; texte: string } | null;
 
-// La confirmation vit hors des cartes : après une action réussie, la page est revalidée
-// et la carte change d'étape ou disparaît (refus), ce qui effacerait un message interne.
 export function LivraisonsEnCours({ livraisons, contacts }: { livraisons: Livraison[]; contacts: Contact[] }) {
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
 

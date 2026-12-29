@@ -26,7 +26,6 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./server": "./src/client/server.ts",
-    "./client": "./src/client/client.ts"
+    "./server": "./src/client/server.ts"
   }
 }
