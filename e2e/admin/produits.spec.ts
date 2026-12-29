@@ -16,12 +16,22 @@ test('manager : crée, modifie un produit, sans bouton Supprimer', async ({ page
   await expect(page).toHaveURL(URL_PRODUIT, { timeout: 15_000 });
   await expect(page.getByLabel(/^Nom/)).toHaveValue(nom);
 
-  await page.getByLabel(/^Prix unitaire/).fill('420');
+  // Après création, le prix n'est plus éditable directement par le manager
+  await expect(page.getByRole('textbox', { name: /^Prix unitaire/ })).toHaveCount(0);
+
+  await page.getByLabel('Famille', { exact: true }).fill('Épices E2E');
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect(page.getByText('Produit enregistré.')).toBeVisible();
 
+  // Le changement de prix passe par une demande à l'admin
+  await page.getByLabel(/^Prix suggéré/).fill('420');
+  await page.getByLabel(/^Motif/).fill('Hausse du prix fournisseur E2E');
+  await page.getByRole('button', { name: 'Envoyer la demande à l’admin' }).click();
+  await expect(page.getByText('En attente de l’admin')).toBeVisible();
+
   await page.reload();
-  await expect(page.getByLabel(/^Prix unitaire/)).toHaveValue('420');
+  await expect(page.getByLabel('Famille', { exact: true })).toHaveValue('Épices E2E');
+  await expect(page.getByText('350,00 DA · sur demande')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Supprimer', exact: true })).toHaveCount(0);
 });
 
