@@ -1,29 +1,18 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createClient } from "@repo/database/server";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const next = searchParams.get("next") ?? "/update-password";
+  // Chemin interne uniquement : refuse les URL absolues et "//domaine" (redirection ouverte)
+  const brut = searchParams.get("next") ?? "";
+  const next = /^\/(?![/\\])[^\x00-\x1f\\]*$/.test(brut) ? brut : "/update-password";
 
   if (token_hash && type) {
-    // Création d'un client SSR pour gérer les cookies de session sur le serveur
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-            cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value));
-          },
-        },
-      },
-    );
+    // Client partagé : cookie de session sous AUTH_COOKIE_NAME, écrit dans la réponse
+    const supabase = await createClient();
 
     const { error } = await supabase.auth.verifyOtp({
       type,

@@ -1,26 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@repo/database/server";
 import { Plus, Package, Edit, Trash2 } from "lucide-react";
 
 export const revalidate = 0; // Pour s'assurer que les données affichées sont toujours fraîches
 
 export default async function ProductsManagementPage() {
-  const cookieStore = await cookies();
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll() {},
-      },
-    },
-  );
+  // Client partagé : la requête part avec la session du staff (cookie AUTH_COOKIE_NAME)
+  const supabase = await createClient();
 
   const { data: products, error } = await supabase
     .from("produits")

@@ -19,6 +19,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
    matcher: [
-    '/((?!login|register|unauthorized|auth|resetPassword|password-recovery|_next/static|_next/image|favicon.ico).*)',
+    '/((?!login|register|unauthorized|auth|callback|resetPassword|password-recovery|_next/static|_next/image|favicon.ico).*)',
   ],
 };

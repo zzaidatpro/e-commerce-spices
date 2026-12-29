@@ -1,30 +1,16 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createClient } from "@repo/database/server";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/resetPassword/update";
+  // Chemin interne uniquement : refuse "@domaine", "//domaine" et les URL absolues (redirection ouverte)
+  const brut = searchParams.get("next") ?? "";
+  const next = /^\/(?![/\\])[^\x00-\x1f\\]*$/.test(brut) ? brut : "/resetPassword/update";
 
   if (code) {
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-            } catch {}
-          },
-        },
-      },
-    );
+    // Client partagé : lit le code-verifier PKCE et écrit la session sous AUTH_COOKIE_NAME
+    const supabase = await createClient();
 
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 

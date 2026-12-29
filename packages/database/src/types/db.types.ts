@@ -155,6 +155,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"demandes_modification_produit": {
+                  Row: {
+                    "commentaire_admin": string | null,"created_at": string,"demande_par": string | null,"droit_expire_at": string | null,"id": string,"motif": string,"prix_actuel": number,"prix_approuve": number | null,"prix_suggere": number | null,"produit_id": string,"statut": string,"stock_actuel": number,"stock_approuve": number | null,"stock_suggere": number | null,"traitee_at": string | null,"traitee_par": string | null,"utilisee_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "commentaire_admin"?: string | null,"created_at"?: string,"demande_par"?: string | null,"droit_expire_at"?: string | null,"id"?: string,"motif": string,"prix_actuel": number,"prix_approuve"?: number | null,"prix_suggere"?: number | null,"produit_id": string,"statut"?: string,"stock_actuel": number,"stock_approuve"?: number | null,"stock_suggere"?: number | null,"traitee_at"?: string | null,"traitee_par"?: string | null,"utilisee_at"?: string | null
+                  }
+                  Update: {
+                    "commentaire_admin"?: string | null,"created_at"?: string,"demande_par"?: string | null,"droit_expire_at"?: string | null,"id"?: string,"motif"?: string,"prix_actuel"?: number,"prix_approuve"?: number | null,"prix_suggere"?: number | null,"produit_id"?: string,"statut"?: string,"stock_actuel"?: number,"stock_approuve"?: number | null,"stock_suggere"?: number | null,"traitee_at"?: string | null,"traitee_par"?: string | null,"utilisee_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "demandes_modification_produit_demande_par_fkey"
+      columns: ["demande_par"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "demandes_modification_produit_produit_id_fkey"
+      columns: ["produit_id"]
+isOneToOne: false
+      referencedRelation: "produits"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "demandes_modification_produit_traitee_par_fkey"
+      columns: ["traitee_par"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"demandes_pro": {
                   Row: {
                     "activite": string,"adresse": string,"anomalies": string | null,"created_at": string,"documents_recus_at": string | null,"echeance_documents": string,"email": string,"id": string,"motif_refus": string | null,"nif": string,"nis": string,"nom_contact": string,"num_rc": string,"profile_id": string | null,"raison_sociale": string,"reference": string,"rib": string,"statut": string,"telephone": string,"traitee_at": string | null,"traitee_par": string | null,"wilaya": string
@@ -579,6 +611,12 @@ isOneToOne: false
 "accepter_livraison":
 { Args: { "p_order": string }; Returns: undefined
                            },
+"annuler_modification_produit":
+{ Args: { "p_demande": string }; Returns: undefined
+                           },
+"appliquer_modification_produit":
+{ Args: { "p_demande": string }; Returns: undefined
+                           },
 "appliquer_tva_commande":
 { Args: { "p_order": string }; Returns: undefined
                            },
@@ -625,6 +663,9 @@ isOneToOne: false
 "create_order":
 { Args: { "p_adresse": string,"p_items": Json,"p_promo"?: string,"p_type_lieu": Database["public"]['Enums']["type_emplacement"],"p_url": string }; Returns: string
                            },
+"decider_modification_produit":
+{ Args: { "p_approuver": boolean,"p_commentaire": string,"p_demande": string,"p_prix": number,"p_stock": number }; Returns: undefined
+                           },
 "decider_retour":
 { Args: { "p_accepte": boolean,"p_retour": string }; Returns: undefined
                            },
@@ -670,6 +711,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "expirer_demandes_modification_gros":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"expirer_demandes_modification_produit":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "expirer_demandes_pro":
@@ -795,14 +839,14 @@ isOneToOne: false
 "soumettre_modification_gros":
 { Args: { "p_valeurs": Json }; Returns: string
                            },
+"soumettre_modification_produit":
+{ Args: { "p_motif": string,"p_prix": number,"p_produit": string,"p_stock": number }; Returns: string
+                           },
 "tableau_de_bord":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "valider_code_reception":
 { Args: { "p_code": string,"p_order": string }; Returns: Json
-                           },
-"valider_et_payer_commande":
-{ Args: { "p_order_id": string }; Returns: undefined
                            },
 "ventes_par_jour":
 { Args: { "p_mois"?: string }; Returns: {
