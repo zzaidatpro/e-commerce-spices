@@ -63,7 +63,7 @@ export default function AboutPage() {
           <p className="text-xs text-muted-foreground mt-0.5">Explorez nos nouveautés et passez commande en toute simplicité.</p>
         </div>
         <Link
-          href="/recipes"
+          href="/products"
           className="px-5 py-2.5 bg-shop-orange hover:bg-shop-orange/90 text-white font-semibold text-xs rounded-xl transition-colors shadow-xs"
         >
           Voir nos produits

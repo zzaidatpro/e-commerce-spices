@@ -38,7 +38,7 @@ export const homeContent = {
       title: "Les poudres vibrantes",
       text: "Curcuma, paprika, la couleur avant le goût.",
       image: "/images/home/poudre.jpg",
-      href: "/product?family=epices",
+      href: "/products?family=epices",
     },
     {
       title: "Graines & baies graphiques",

@@ -8,6 +8,7 @@ export const order_itemsRow = z.object({
   prix_ht: z.number().nullable(),
   produit_id: z.string().uuid().nullable(),
   quantite: z.number(),
+  quantite_stock: z.number().nullable(),
   tva_taux: z.number().nullable(),
 });
 

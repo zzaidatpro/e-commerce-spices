@@ -87,9 +87,9 @@ export default async function DashboardPage() {
           <Carte titre="Commandes sans livreur" valeur={s.a_traiter.commandes_sans_livreur} href="/admin/orders" alerte />
           <Carte titre="Commandes à expédier" valeur={s.a_traiter.commandes_a_expedier} href="/admin/orders" alerte />
           <Carte titre="Remises à confirmer" valeur={s.a_traiter.remises_a_confirmer} href="/admin/orders" alerte />
-          <Carte titre="Retours à décider" valeur={s.a_traiter.retours_a_decider} href="/admin/retours" alerte />
+          <Carte titre="Retours à décider" valeur={s.a_traiter.retours_a_decider} alerte />
           {isAdmin && (
-            <Carte titre="Remboursements à effectuer" valeur={s.a_traiter.retours_a_rembourser} href="/admin/retours" alerte />
+            <Carte titre="Remboursements à effectuer" valeur={s.a_traiter.retours_a_rembourser} alerte />
           )}
           <Carte titre="Livraisons en retard" valeur={s.a_traiter.relances_livraison} href="/admin/orders" alerte />
         </div>

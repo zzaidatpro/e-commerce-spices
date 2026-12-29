@@ -351,14 +351,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "id": string,"order_id": string,"prix_facture": number,"prix_ht": number | null,"produit_id": string | null,"quantite": number,"tva_taux": number | null
+                    "id": string,"order_id": string,"prix_facture": number,"prix_ht": number | null,"produit_id": string | null,"quantite": number,"quantite_stock": number | null,"tva_taux": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"order_id": string,"prix_facture": number,"prix_ht"?: number | null,"produit_id"?: string | null,"quantite": number,"tva_taux"?: number | null
+                    "id"?: string,"order_id": string,"prix_facture": number,"prix_ht"?: number | null,"produit_id"?: string | null,"quantite": number,"quantite_stock"?: number | null,"tva_taux"?: number | null
                   }
                   Update: {
-                    "id"?: string,"order_id"?: string,"prix_facture"?: number,"prix_ht"?: number | null,"produit_id"?: string | null,"quantite"?: number,"tva_taux"?: number | null
+                    "id"?: string,"order_id"?: string,"prix_facture"?: number,"prix_ht"?: number | null,"produit_id"?: string | null,"quantite"?: number,"quantite_stock"?: number | null,"tva_taux"?: number | null
                   }
                   Relationships: [
                     {
@@ -783,6 +783,9 @@ isOneToOne: false
               "chiffre_affaires": number,"family": string,"image_url": string,"nb_commandes": number,"nom": string,"produit_id": string,"quantite_vendue": number
             }[]
                            },
+"modifier_parametres":
+{ Args: { "p_valeurs": Json }; Returns: undefined
+                           },
 "mon_role":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -800,8 +803,10 @@ isOneToOne: false
               "id": string,"libelle": string,"prix": number,"quantite_base": number
             }[]
                            },
-"modifier_parametres":
-{ Args: { "p_valeurs": Json }; Returns: undefined
+"paliers_promo":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "montant": number,"pourcentage": number
+            }[]
                            },
 "panier_tarif":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -829,6 +834,9 @@ isOneToOne: false
                            },
 "rembourser_retour":
 { Args: { "p_montant": number,"p_reference": string,"p_retour": string,"p_stock_remis": boolean }; Returns: undefined
+                           },
+"remise_palier":
+{ Args: { "p_sous_total": number }; Returns: number
                            },
 "repondre_feedback":
 { Args: { "p_id": string,"p_reponse": string }; Returns: undefined
