@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { chargerReglagesPanier } from '@/lib-web/reglages-panier';
 import { Truck, RotateCcw, ShieldCheck, Clock, ArrowLeft, PackageCheck, HelpCircle } from 'lucide-react';
 
 export const metadata = {
@@ -8,7 +9,10 @@ export const metadata = {
   description: 'Consultez les conditions de livraison, les procédures de retour et les garanties de fraîcheur pour vos commandes Tej Patta.',
 };
 
-export default function ShippingPage() {
+export default async function ShippingPage() {
+  const { tarif, reglages } = await chargerReglagesPanier();
+  const da = (n: number) => `${n.toLocaleString('fr-FR')} DA`;
+
   return (
     <main className="min-h-screen bg-background text-foreground py-12 px-4 md:px-8">
       <div className="max-w-6xl mx-auto space-y-12">
@@ -101,31 +105,18 @@ export default function ShippingPage() {
                 Nous livrons à domicile ainsi qu'en point relais. Dès le départ de votre colis, un numéro de suivi vous est automatiquement transmis par email.
               </p>
               
-              {/* Tableau / Carte des Tarifs */}
-              <div className="rounded-2xl border border-border overflow-hidden bg-card text-foreground">
-                <div className="grid grid-cols-3 bg-muted p-3 text-xs font-semibold uppercase tracking-wider border-b border-border">
-                  <span>Option</span>
-                  <span>Délai moyen</span>
-                  <span className="text-right">Tarif</span>
+              {/* Tarif réglé dans /admin/settings ; clients détail uniquement */}
+              {tarif.canal !== 'gros' && (
+                <div className="rounded-2xl border border-border bg-card text-foreground p-4 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-medium">Frais de livraison</span>
+                    <span className="font-bold text-shop-orange">{da(reglages.frais_livraison)}</span>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Livraison offerte pour toute commande de plus de {da(reglages.seuil_livraison_gratuite)}.
+                  </p>
                 </div>
-                <div className="divide-y divide-border text-xs">
-                  <div className="grid grid-cols-3 p-3 items-center">
-                    <span className="font-medium">Point Relais</span>
-                    <span className="text-muted-foreground">3 à 5 jours ouvrés</span>
-                    <span className="text-right font-bold text-shop-orange">300 da (Offert dès 5000da)</span>
-                  </div>
-                  <div className="grid grid-cols-3 p-3 items-center">
-                    <span className="font-medium">Domicile Standard</span>
-                    <span className="text-muted-foreground">2 à 3 jours ouvrés</span>
-                    <span className="text-right font-bold text-shop-orange">900 Da (Offert dès 10 000 da)</span>
-                  </div>
-                  <div className="grid grid-cols-3 p-3 items-center">
-                    <span className="font-medium">Express 24h</span>
-                    <span className="text-muted-foreground">24h (Commande avant 12h)</span>
-                    <span className="text-right font-bold">2000 Da</span>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
 
             <div className="relative h-72 w-full rounded-2xl overflow-hidden shadow-sm border border-border">

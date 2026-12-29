@@ -41,7 +41,7 @@ export default async function ProductsManagementPage() {
 
       {/* Tableau des produits */}
       <div className="border border-border rounded-2xl bg-card overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-left text-xs border-collapse">
+        <table className="w-full min-w-160 text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-border bg-muted/50 text-muted-foreground font-semibold">
               <th className="p-4">Produit</th>

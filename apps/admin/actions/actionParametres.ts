@@ -2,58 +2,22 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireRole } from './helper';
+import { validerSection } from '@/lib-admin/parametres';
 
-type RegleParametre =
-  | { type: 'boolean' }
-  | { type: 'number'; min: number; max?: number }
-  | { type: 'string'; maxLength: number };
-
-const REGLES: Record<string, RegleParametre> = {
-  boutique_ouverte: { type: 'boolean' },
-  seuil_alerte_stock: { type: 'number', min: 0 },
-  frais_livraison: { type: 'number', min: 0 },
-  seuil_livraison_gratuite: { type: 'number', min: 0 },
-  delai_relance_livraison_heures: { type: 'number', min: 1, max: 168 },
-  bandeau_information: { type: 'string', maxLength: 200 },
-};
-
-export async function modifierParametreAction(cle: string, brut: string) {
+export async function enregistrerParametresAction(sectionId: string, formData: FormData) {
   const auth = await requireRole(['admin']).catch(() => null);
   if (!auth) return { error: 'Accès refusé.' };
 
-  const regle = REGLES[cle];
-  if (!regle) return { error: 'Paramètre inconnu.' };
+  const controle = validerSection(sectionId, (cle) => {
+    const v = formData.get(cle);
+    return typeof v === 'string' ? v : null;
+  });
+  if (controle.error !== undefined) return { error: controle.error };
 
-  let valeur: boolean | number | string;
-
-  if (regle.type === 'boolean') {
-    if (brut !== 'true' && brut !== 'false') return { error: 'Valeur attendue : oui ou non.' };
-    valeur = brut === 'true';
-  } else if (regle.type === 'number') {
-    const n = Number(brut);
-    if (brut.trim() === '' || !Number.isFinite(n)) return { error: 'Valeur numérique attendue.' };
-    if (n < regle.min) return { error: `La valeur minimale est ${regle.min}.` };
-    if (regle.max !== undefined && n > regle.max) return { error: `La valeur maximale est ${regle.max}.` };
-    valeur = n;
-  } else {
-    const texte = brut.trim();
-    if (texte.length > regle.maxLength) {
-      return { error: `Maximum ${regle.maxLength} caractères.` };
-    }
-    valeur = texte;
-  }
-
-  const { error } = await auth.supabase
-    .from('parametres_site')
-    .update({
-      valeur,
-      updated_at: new Date().toISOString(),
-      updated_by: auth.user.id,
-    })
-    .eq('cle', cle);
-
+  // Tout est enregistré ou rien ; erreur si un paramètre n'existe pas en base
+  const { error } = await auth.supabase.rpc('modifier_parametres', { p_valeurs: controle.valeurs });
   if (error) return { error: error.message };
 
-  revalidatePath('/admin/settings');
+  revalidatePath('/admin', 'layout');
   return { success: true };
 }

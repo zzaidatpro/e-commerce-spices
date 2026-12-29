@@ -7,7 +7,7 @@ const PAGES_COMMUNES = [
   '/admin/modifications-produits', '/admin/best-sellers', '/admin/favoris', '/admin/feedback', '/admin/livreurs',
   '/admin/notifications',
 ];
-const PAGES_ADMIN = ['/admin/users', '/admin/managers', '/admin/demandes-pro', '/admin/modifications-gros'];
+const PAGES_ADMIN = ['/admin/users', '/admin/managers', '/admin/demandes-pro', '/admin/modifications-gros', '/admin/settings'];
 
 for (const role of ['admin', 'manager'] as const) {
   for (const largeur of LARGEURS) {

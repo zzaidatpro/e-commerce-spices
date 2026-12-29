@@ -112,3 +112,34 @@ test('checkout : annuler rétablit l’adresse, confirmer met à jour le tableau
     .single();
   expect(commande!.adresses_livraison).toEqual({ adresse_complete: '2 rue Checkout, Oran' });
 });
+
+test('code de réduction : saisi au panier, appliqué à la commande', async ({ page }) => {
+  const code = `E2E${suffixe}`.toUpperCase();
+  const { error } = await clientAdmin().from('promo_codes').insert({
+    code, profile_id: clientId, pourcentage: 10, expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+  });
+  if (error) throw error;
+
+  await loginWebAvec(page, email);
+  await remplirPanier(page, [{ id: produitId, name: `Cumin ${suffixe}` }]);
+  await page.goto(`${WEB}/cart`);
+  await page.getByPlaceholder('Ex: TEJ10').fill('INCONNU');
+  await page.getByRole('button', { name: 'Appliquer' }).click();
+  await expect(page.getByText('Code promo invalide ou expiré.')).toBeVisible();
+  await page.getByPlaceholder('Ex: TEJ10').fill(code);
+  await page.getByRole('button', { name: 'Appliquer' }).click();
+  await expect(page.getByTestId('ligne-remise')).toContainText('10.00 Da');
+
+  await page.getByRole('link', { name: 'Passer la commande' }).click();
+  await expect(page).toHaveURL(/checkout/);
+  await expect(page.getByTestId('ligne-remise')).toContainText('10.00 Da');
+  const affiche = parseFloat((await page.getByTestId('total-detail').textContent())!);
+  await page.getByRole('button', { name: 'Confirmer et passer la commande' }).click();
+  await expect(page.getByText('Commande enregistrée !')).toBeVisible();
+
+  const { data: commande } = await clientAdmin()
+    .from('orders').select('total, remise').eq('client_id', clientId)
+    .order('created_at', { ascending: false }).limit(1).single();
+  expect(Number(commande!.remise)).toBe(10);
+  expect(Number(commande!.total)).toBe(affiche);
+});

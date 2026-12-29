@@ -4,6 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/lib-web/useCart';
+import { useCodePromo } from '@/lib-web/useCodePromo';
+import { calculerDetail, type ReglagesDetail } from '@/lib-web/calcul-detail';
+import { TotauxDetail } from '@/components/molecules/TotauxDetail';
 import { PanierGros, type TarifPanier } from '@/components/molecules/panierGros';
 import {
   Trash2,
@@ -17,10 +20,7 @@ import {
   Tag,
 } from 'lucide-react';
 
-const SEUIL_LIVRAISON_OFFERTE = 5000;
-const FRAIS_LIVRAISON = 400;
-
-export default function CartClient({ tarif }: { tarif: TarifPanier }) {
+export default function CartClient({ tarif, reglages }: { tarif: TarifPanier; reglages: ReglagesDetail }) {
   const {
     cart,
     updateQuantity,
@@ -32,23 +32,17 @@ export default function CartClient({ tarif }: { tarif: TarifPanier }) {
   } = useCart();
 
   const [promoCode, setPromoCode] = useState('');
-  const [promoMessage, setPromoMessage] = useState<string | null>(null);
+  const { promo, erreur: erreurPromo, verification, appliquer, retirer } = useCodePromo();
 
   const estGros = tarif.canal === 'gros';
 
-  // Gros : pas de frais de livraison affichés ici, ni de code promo.
-  const fraisLivraison = estGros || totalPrice === 0 || totalPrice >= SEUIL_LIVRAISON_OFFERTE
-    ? 0
-    : FRAIS_LIVRAISON;
-  const totalDetail = totalPrice + fraisLivraison;
+  // Détail seulement : le grossiste n'a ni remise, ni code promo, ni livraison offerte.
+  const calcul = calculerDetail(totalPrice, reglages, promo?.pourcentage);
+  const livraisonOfferte = !estGros && calcul.livraisonOfferte;
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
-    const code = promoCode.trim().toUpperCase();
-    if (!code) return;
-    // Le code n'est pas vérifié ici : il est transmis à create_order,
-    // qui le valide et applique la réduction côté base.
-    setPromoMessage(`Code ${code} enregistré : il sera vérifié à la commande.`);
+    if (promoCode.trim()) void appliquer(promoCode);
   };
 
   if (!isHydrated) {
@@ -203,7 +197,9 @@ export default function CartClient({ tarif }: { tarif: TarifPanier }) {
                 <Truck className="w-5 h-5 text-shop-orange shrink-0" />
                 <div className="text-left">
                   <h4 className="text-xs font-bold text-foreground">Livraison rapide</h4>
-                  <p className="text-[11px] text-muted-foreground">Offerte dès 5 000 Da d'achats</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {livraisonOfferte ? 'Offerte pour cette commande' : 'À domicile ou en point relais'}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-3.5 bg-secondary/20 border border-border/50 rounded-xl">
@@ -228,28 +224,11 @@ export default function CartClient({ tarif }: { tarif: TarifPanier }) {
                   tarif={tarif}
                 />
               ) : (
-                <div className="flex flex-col gap-2.5 text-xs sm:text-sm">
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span>Sous-total ({totalItems} articles)</span>
-                    <span className="font-semibold text-foreground">{totalPrice.toFixed(2)} Da</span>
-                  </div>
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span>Frais de livraison</span>
-                    <span className="font-semibold text-foreground">
-                      {fraisLivraison === 0 ? (
-                        <span className="text-green-600 font-bold">Offerte</span>
-                      ) : (
-                        `${fraisLivraison.toFixed(2)} Da`
-                      )}
-                    </span>
-                  </div>
-                  <div className="border-t border-border pt-3 mt-1 flex items-center justify-between">
-                    <span className="text-sm sm:text-base font-bold text-foreground">Total</span>
-                    <span className="text-lg sm:text-xl font-extrabold text-shop-orange">
-                      {totalDetail.toFixed(2)} Da
-                    </span>
-                  </div>
-                </div>
+                <TotauxDetail
+                  calcul={calcul}
+                  libelleSousTotal={`Sous-total (${totalItems} articles)`}
+                  libelleTotal="Total"
+                />
               )}
 
               {!estGros && (
@@ -268,13 +247,22 @@ export default function CartClient({ tarif }: { tarif: TarifPanier }) {
                     />
                     <button
                       type="submit"
+                      disabled={verification}
                       className="px-4 py-2 bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs rounded-xl border border-border transition-colors cursor-pointer"
                     >
                       Appliquer
                     </button>
                   </div>
-                  {promoMessage && (
-                    <span className="text-[11px] text-muted-foreground">{promoMessage}</span>
+                  {erreurPromo && <span role="alert" className="text-[11px] text-destructive">{erreurPromo}</span>}
+                  {promo && (
+                    <span role="status" className="text-[11px] text-muted-foreground">
+                      {calcul.codeApplique
+                        ? `Code ${promo.code} appliqué. `
+                        : `Votre remise actuelle est au moins aussi avantageuse : le code ${promo.code} reste utilisable plus tard. `}
+                      <button type="button" onClick={retirer} className="underline cursor-pointer">
+                        Retirer
+                      </button>
+                    </span>
                   )}
                 </form>
               )}

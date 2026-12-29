@@ -800,6 +800,9 @@ isOneToOne: false
               "id": string,"libelle": string,"prix": number,"quantite_base": number
             }[]
                            },
+"modifier_parametres":
+{ Args: { "p_valeurs": Json }; Returns: undefined
+                           },
 "panier_tarif":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
