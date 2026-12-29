@@ -19,6 +19,14 @@ export default async function DashboardPage() {
     .eq('id', user.id)
     .single();
 
+  const { data: adresse } = await supabase
+    .from('adresses_livraison')
+    .select('adresse_complete, type_lieu, url_google_maps, latitude, longitude')
+    .eq('profile_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const { data: orders } = await supabase
     .from('orders')
     .select('id, created_at, total, statut, adresse_liv_id')
@@ -48,6 +56,7 @@ export default async function DashboardPage() {
     ))}
     <DashboardForm
       initialProfile={profile ?? {}}
+      initialAdresse={adresse}
       initialOrders={orders ?? []}
     />
      <div className="max-w-6xl mx-auto px-4 pt-8">

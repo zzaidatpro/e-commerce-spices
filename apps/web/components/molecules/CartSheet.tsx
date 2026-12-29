@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart, X, Plus, Minus, Trash2, ArrowRight } from "lucide-react";
@@ -59,8 +60,9 @@ export const CartSheet = ({ isOpen, onClose }: CartSheetProps) => {
   const retirer = (id: string) => (estGros ? gros.retirer(id) : detail.removeItem(id));
   const viderPanier = () => (estGros ? gros.vider() : detail.clearCart());
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+  // Rendu dans <body> : le backdrop-blur du header enferme sinon le panneau dans sa hauteur
+  return createPortal(
+    <div data-testid="panier-lateral" className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="w-full max-w-md bg-background h-full shadow-2xl flex flex-col border-l border-border animate-in slide-in-from-right duration-300">
         <div className="flex items-center justify-between p-4 border-b border-border bg-secondary/10">
           <div className="flex items-center gap-2">
@@ -76,7 +78,7 @@ export const CartSheet = ({ isOpen, onClose }: CartSheetProps) => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+        <div data-testid="panier-lignes" className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3">
           {!pret ? (
             <p className="text-sm text-muted-foreground text-center">Chargement…</p>
           ) : lignes.length === 0 ? (
@@ -97,7 +99,7 @@ export const CartSheet = ({ isOpen, onClose }: CartSheetProps) => {
             lignes.map((l) => (
               <div
                 key={l.id}
-                className="flex items-center gap-3 p-3 bg-background border border-border/80 rounded-2xl shadow-2xs"
+                className="shrink-0 flex items-center gap-3 p-3 bg-background border border-border/80 rounded-2xl shadow-2xs"
               >
                 <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-secondary/40 shrink-0 border border-border/40">
                   {l.image ? (
@@ -182,6 +184,7 @@ export const CartSheet = ({ isOpen, onClose }: CartSheetProps) => {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

@@ -32,6 +32,21 @@ export default function CheckoutPage() {
   const [urlGoogleMaps, setUrlGoogleMaps] = useState("");
 
   const [isEditingAddress, setIsEditingAddress] = useState(false);
+  // Valeurs à rétablir si le client annule sa modification
+  const [avantModif, setAvantModif] = useState({ typeLieu, adresseComplete, urlGoogleMaps });
+
+  const modifierAdresse = () => {
+    setSuccessMessage(null);
+    setAvantModif({ typeLieu, adresseComplete, urlGoogleMaps });
+    setIsEditingAddress(true);
+  };
+
+  const annulerModification = () => {
+    setTypeLieu(avantModif.typeLieu);
+    setAdresseComplete(avantModif.adresseComplete);
+    setUrlGoogleMaps(avantModif.urlGoogleMaps);
+    setIsEditingAddress(false);
+  };
 
   useEffect(() => {
     const fetchUserAddress = async () => {
@@ -90,6 +105,8 @@ export default function CheckoutPage() {
         if (result?.success) {
           setOrderSuccess(true);
           clearCart();
+        } else {
+          setErrorMessage(result?.error ?? "Une erreur est survenue lors de la commande.");
         }
       } catch (err: any) {
         setErrorMessage(err.message || "Une erreur est survenue lors de la commande.");
@@ -165,7 +182,7 @@ export default function CheckoutPage() {
               {!loadingAddress && !isEditingAddress && (
                 <button
                   type="button"
-                  onClick={() => setIsEditingAddress(true)}
+                  onClick={modifierAdresse}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-shop-orange hover:underline cursor-pointer"
                 >
                   <Edit3 className="w-4 h-4" />
@@ -252,15 +269,15 @@ export default function CheckoutPage() {
                 <div className="p-3 bg-shop-orange/10 border border-shop-orange/30 text-shop-orange text-xs rounded-lg flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    En confirmant ces modifications, votre nouvelle adresse sera enregistrée et mise
-                    à jour sur votre compte.
+                    Cette adresse sera utilisée pour cette commande et enregistrée sur votre compte
+                    une fois la commande passée.
                   </span>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    onClick={() => setIsEditingAddress(false)}
+                    onClick={annulerModification}
                     className="px-4 py-2 border border-border rounded-xl text-xs font-semibold text-foreground hover:bg-secondary transition-colors cursor-pointer"
                   >
                     Annuler
